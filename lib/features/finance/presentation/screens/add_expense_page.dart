@@ -56,7 +56,9 @@ class _AddExpensePageState extends ConsumerState<AddExpensePage> {
   final _descriptionCtrl = TextEditingController();
 
   ExpenseType? _type;
-  DateTime? _date;
+  // Default the expense date to today.
+  // Use today's local date without retaining the current time.
+  DateTime? _date = DateUtils.dateOnly(DateTime.now());
   File? _receipt;
 
   String? _ocrText; // cached so "Retry" does not redo OCR
@@ -333,19 +335,30 @@ class _AddExpensePageState extends ConsumerState<AddExpensePage> {
   // Save (FR-13 steps 4-5)
   // ------------------------------------------------------------------
 
+
   Future<void> _pickDate() async {
+    // Set the earliest date allowed.
     final first = DateTime(2020);
-    final last = DateTime.now().add(const Duration(days: 1));
-    var initial = _date ?? DateTime.now();
-    // An OCR'd date can be wrong/out of range; showDatePicker would assert.
+
+    // Restrict the latest selectable date to today.
+    final today = DateUtils.dateOnly(DateTime.now());
+
+    // Use the existing date, or today if no date is selected.
+    var initial = DateUtils.dateOnly(_date ?? today);
+
+    // Ensure the initial date stays within the allowed range.
     if (initial.isBefore(first)) initial = first;
-    if (initial.isAfter(last)) initial = last;
+    if (initial.isAfter(today)) initial = today;
+
+    // Open the date picker without allowing future dates.
     final picked = await showDatePicker(
       context: context,
       initialDate: initial,
       firstDate: first,
-      lastDate: last,
+      lastDate: today,
     );
+
+    // Update the selected expense date.
     if (picked != null) {
       setState(() {
         _date = picked;
@@ -353,6 +366,7 @@ class _AddExpensePageState extends ConsumerState<AddExpensePage> {
       });
     }
   }
+
 
   double? get _amount =>
       double.tryParse(_amountCtrl.text.trim().replaceAll(',', ''));
@@ -368,39 +382,56 @@ class _AddExpensePageState extends ConsumerState<AddExpensePage> {
       return;
     }
 
+    // Show the confirmation dialog before saving the expense.
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (_) =>
-          AlertDialog(
-            title: const Text('Confirm expense'),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Show the expense details before saving.
-                Text('Type: ${_type!.label}'),
 
-                if (_type == ExpenseType.others)
-                  Text('Description: ${_descriptionCtrl.text.trim()}'),
+      // Use the dialog's own context to close the correct route.
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Confirm expense'),
 
-                Text('Date: ${DateFormat('d MMM yyyy').format(_date!)}'),
-                Text('Amount: RM ${_amount!.toStringAsFixed(2)}'),
-                if (_receipt != null) const Text('Receipt image: attached'),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: const Text('Edit'),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: const Text('Save'),
-              ),
-            ],
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Display the selected expense type.
+            Text('Type: ${_type!.label}'),
+
+            // Display description only when Others is selected.
+            if (_type == ExpenseType.others)
+              Text('Description: ${_descriptionCtrl.text.trim()}'),
+
+            // Display expense date and amount.
+            Text('Date: ${DateFormat('d MMM yyyy').format(_date!)}'),
+            Text('Amount: RM ${_amount!.toStringAsFixed(2)}'),
+
+            // Indicate whether a receipt is attached.
+            if (_receipt != null)
+              const Text('Receipt image: attached'),
+          ],
+        ),
+
+        actions: [
+          // Close the confirmation dialog and return false.
+          TextButton(
+            onPressed: () {
+              Navigator.of(dialogContext).pop(false);
+            },
+            child: const Text('Edit'),
           ),
+
+          // Close the confirmation dialog and return true.
+          FilledButton(
+            onPressed: () {
+              Navigator.of(dialogContext).pop(true);
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
     );
-    // Stop if the user cancels the confirmation dialog.
+
+// Stop if the user cancels the confirmation dialog.
     if (confirmed != true) return;
 
     setState(() => _saving = true);
@@ -419,13 +450,13 @@ class _AddExpensePageState extends ConsumerState<AddExpensePage> {
           date: _date!,
 
           // Preserve the original entry method.
-          method: widget.expense!.entryMethod,
+          method: widget.expense!.entryMethod ?? EntryMethod.manual,
 
           receiptNumber: _receiptNoCtrl.text,
+          // Save description only when the expense type is Others.
           description: _type == ExpenseType.others
               ? _descriptionCtrl.text.trim()
               : null,
-
           // Keep the original receipt image path.
           receiptImagePath: widget.expense!.receiptImagePath,
         );
@@ -447,12 +478,26 @@ class _AddExpensePageState extends ConsumerState<AddExpensePage> {
       }
 
       // Return after saving successfully.
+      // Return after saving successfully.
       if (!mounted) return;
 
       if (widget.embedded) {
+        // Embedded mode: refresh the parent Expenses page.
         widget.onSaved?.call();
       } else {
-        Navigator.pop(context, true);
+        // Standalone mode: only pop if a previous route exists.
+        final navigator = Navigator.of(context);
+
+        if (navigator.canPop()) {
+          navigator.pop(true);
+        } else {
+          // No previous route exists, so avoid popping an empty navigator.
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Expense saved successfully.'),
+            ),
+          );
+        }
       }
     } catch (e) {
       // Display an error if saving fails.
@@ -508,6 +553,8 @@ class _AddExpensePageState extends ConsumerState<AddExpensePage> {
               if (_scanMessage != null) _banner(),
               const SizedBox(height: 16),
 
+
+
               _label('Expense type *'),
               Wrap(
                 spacing: 8,
@@ -519,35 +566,36 @@ class _AddExpensePageState extends ConsumerState<AddExpensePage> {
                       label: Text(t.label),
                       selected: _type == t,
 
-                      // Update the selected expense category.
+                      // Update expense type and clear description when leaving Others.
                       onSelected: (_) => setState(() {
                         _type = t;
                         _typeError = false;
 
-                        // Clear the description when changing away from Others.
+                        // Clear the previous description when selecting another category.
                         if (t != ExpenseType.others) {
                           _descriptionCtrl.clear();
                         }
                       }),
                     ),
-
                 ],
               ),
-              if (_typeError) _errorText('Please select an expense type'),
-              const SizedBox(height: 20),
-              // Show the editable description field only when Others is selected.
-              if (_type == ExpenseType.others) ...[
-                const SizedBox(height: 12),
 
+              if (_typeError)
+                _errorText('Please select an expense type'),
+
+              const SizedBox(height: 20),
+
+// Only show the custom description field for Others.
+              if (_type == ExpenseType.others) ...[
                 _label('Specify Expense *'),
 
-                // Common descriptions suggested for other business expenses.
+                // Provide suggestions while allowing users to enter their own descriptions.
                 Autocomplete<String>(
                   initialValue: TextEditingValue(
                     text: _descriptionCtrl.text,
                   ),
 
-                  // Show all suggestions when empty; filter while typing.
+                  // Filter the suggestions based on what the user types.
                   optionsBuilder: (TextEditingValue value) {
                     const suggestions = [
                       'Marketing & Advertising',
@@ -573,12 +621,12 @@ class _AddExpensePageState extends ConsumerState<AddExpensePage> {
                     );
                   },
 
-                  // Copy the selected suggestion into the description controller.
+                  // Save the selected suggestion.
                   onSelected: (selection) {
                     _descriptionCtrl.text = selection;
                   },
 
-                  // Keep the field editable so employees can enter custom descriptions.
+                  // Build the editable description input.
                   fieldViewBuilder: (
                       context,
                       textEditingController,
@@ -591,12 +639,12 @@ class _AddExpensePageState extends ConsumerState<AddExpensePage> {
                       textCapitalization: TextCapitalization.sentences,
                       maxLength: 100,
 
-                      // Keep the controller used by the Repository in sync.
+                      // Keep the repository controller updated.
                       onChanged: (value) {
                         _descriptionCtrl.text = value;
                       },
 
-                      // Description is required only for Others.
+                      // Require a description only for Others.
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
                           return 'Please specify the expense';
@@ -616,6 +664,8 @@ class _AddExpensePageState extends ConsumerState<AddExpensePage> {
 
                 const SizedBox(height: 20),
               ],
+
+// Expense date field.
               _label('Date *'),
               InkWell(
                 onTap: _pickDate,
@@ -633,6 +683,9 @@ class _AddExpensePageState extends ConsumerState<AddExpensePage> {
                   ),
                 ),
               ),
+
+
+
               if (_dateError) _errorText('Please select the date'),
               const SizedBox(height: 20),
 

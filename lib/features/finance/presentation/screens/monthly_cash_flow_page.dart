@@ -5,7 +5,9 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
 
+import '../../../bookings/data/booking.dart';
 import '../../data/report_exporter.dart';
 import '../../domain/cash_flow.dart';
 import '../providers/cash_flow_providers.dart';
@@ -30,36 +32,46 @@ class MonthlyCashFlowPage extends ConsumerWidget {
   static String rm(double v) => ReportExporter.rm(v);
 
   // ------------------------------------------------------------ export
-  Future<void> _export(
+  // Exports Excel with or without receipt photos.
+  // Handles PDF statement export separately from Excel export.
+  // Exports the Excel workbook with or without receipt photos.
+  Future<void> _exportExcel(
       BuildContext context,
       YearData d,
       DateTime month,
-      bool pdfFile,
       bool annual,
+      bool includePhotos,
       ) async {
-    final tag = annual ? '${month.year}' : DateFormat('yyyy-MM').format(month);
+    // Create a filename based on the selected month or year.
+    final tag = annual
+        ? '${month.year}'
+        : DateFormat('yyyy-MM').format(month);
+
     try {
-      if (pdfFile) {
-        final bytes = await ReportExporter.buildStatementPdf(d, month.month, annual: annual);
-        await ReportExporter.shareBytes(
-          fileName: annual ? 'Annual_Cash_Flow_$tag.pdf' : 'Cash_Flow_$tag.pdf',
-          bytes: bytes,
-          mimeType: 'application/pdf',
-        );
-      } else {
-        final bytes = ReportExporter.buildExcel(d, month.month, annual: annual);
-        await ReportExporter.shareBytes(
-          fileName: annual ? 'Annual_Financial_Records_$tag.xlsx' : 'Financial_Records_$tag.xlsx',
-          bytes: bytes,
-          mimeType:
-          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        );
-      }
-    } catch (_) {
+      // Generate the Excel workbook.
+      final bytes = await ReportExporter.buildExcel(
+        d,
+        month.month,
+        annual: annual,
+        includePhotos: includePhotos,
+      );
+
+      // Share the generated Excel file.
+      await ReportExporter.shareBytes(
+        fileName: annual
+            ? 'Annual_Cash_Flow_$tag.xlsx'
+            : 'Cash_Flow_$tag.xlsx',
+        bytes: bytes,
+        mimeType:
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      );
+    } catch (e) {
+      // Check that the page is still mounted before using its context.
       if (!context.mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('The file could not be created. Please try again.'),
+          content: Text('The Excel file could not be created.'),
         ),
       );
     }
@@ -93,6 +105,49 @@ class MonthlyCashFlowPage extends ConsumerWidget {
     );
     if (picked != null) ref.read(cashFlowDayProvider.notifier).set(picked);
   }
+  // Exports the PDF cash flow statement.
+  Future<void> _export(
+      BuildContext context,
+      YearData d,
+      DateTime month,
+      bool pdfFile,
+      bool annual,
+      ) async {
+    // This method handles PDF export only.
+    if (!pdfFile) return;
+
+    // Generate the filename based on the selected period.
+    final tag = annual
+        ? '${month.year}'
+        : DateFormat('yyyy-MM').format(month);
+
+    try {
+      // Generate the PDF statement.
+      final bytes = await ReportExporter.buildStatementPdf(
+        d,
+        month.month,
+        annual: annual,
+      );
+
+      // Share the generated PDF.
+      await ReportExporter.shareBytes(
+        fileName: annual
+            ? 'Annual_Cash_Flow_$tag.pdf'
+            : 'Cash_Flow_$tag.pdf',
+        bytes: bytes,
+        mimeType: 'application/pdf',
+      );
+    } catch (e) {
+      // Check that the page is still mounted before using its context.
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('The PDF file could not be created.'),
+        ),
+      );
+    }
+  }
 
   // ------------------------------------------------------------ build
   @override
@@ -121,8 +176,14 @@ class MonthlyCashFlowPage extends ConsumerWidget {
           ),
           IconButton(
             tooltip: 'Export records (Excel)',
-            onPressed:
-            data == null ? null : () => _export(context, data, month, false, annual),
+            onPressed: data == null
+                ? null
+                : () => _showExcelExportOptions(
+              context,
+              data,
+              month,
+              annual,
+            ),
             icon: const Icon(Icons.table_chart_outlined),
           ),
         ],
@@ -209,6 +270,45 @@ class MonthlyCashFlowPage extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+  // Show the user whether to export Excel with or without receipt photos.
+  Future<void> _showExcelExportOptions(
+      BuildContext context,
+      YearData data,
+      DateTime month,
+      bool annual,
+      ) async {
+    final includePhotos = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Export Excel'),
+        content: const Text(
+          'Would you like to include receipt photos?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Without Photos'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('With Photos'),
+          ),
+        ],
+      ),
+    );
+
+    // Stop if the user closes the dialog.
+    if (includePhotos == null) return;
+
+    // Continue with the selected export option.
+    await _exportExcel(
+      context,
+      data,
+      month,
+      annual,
+      includePhotos,
     );
   }
 
@@ -1067,6 +1167,8 @@ class _DayList extends StatelessWidget {
                   sub: e.sub,
                   amount: e.amount,
                   isIncome: e.isIncome,
+                  paymentId: e.paymentId,
+                  expense: e.expense,
                 ),
             ],
           ),
@@ -1081,11 +1183,16 @@ class _Line {
     required this.amount,
     required this.isIncome,
     this.sub,
+    this.paymentId,
+    this.expense,
   });
+
   final String label;
   final String? sub;
   final double amount;
   final bool isIncome;
+  final int? paymentId;
+  final ExpenseRow? expense;
 }
 
 class _DayCard extends StatelessWidget {
@@ -1134,50 +1241,68 @@ class _DayCard extends StatelessWidget {
             ),
             const Divider(height: 16),
             for (final l in lines)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 5),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 4,
-                      height: 34,
-                      decoration: BoxDecoration(
-                        color: l.isIncome
-                            ? MonthlyCashFlowPage._green
-                            : MonthlyCashFlowPage._red,
-                        borderRadius: BorderRadius.circular(2),
+              InkWell(
+                borderRadius: BorderRadius.circular(8),
+                // Open Payment Details or Expense Details depending on the entry type.
+                onTap: l.isIncome
+                    ? (l.paymentId == null
+                    ? null
+                    : () => _showPaymentDetails(context, l.paymentId!))
+                    : (l.expense == null
+                    ? null
+                    : () => _showExpenseDetails(context, l.expense!)),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 5),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 4,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          color: l.isIncome
+                              ? MonthlyCashFlowPage._green
+                              : MonthlyCashFlowPage._red,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l.label,
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                          if (l.sub != null)
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                             Text(
-                              l.sub!,
-                              style: const TextStyle(
-                                fontSize: 11,
-                                color: MonthlyCashFlowPage._grey,
-                              ),
+                              l.label,
+                              style: const TextStyle(fontWeight: FontWeight.w600),
                             ),
-                        ],
+                            if (l.sub != null)
+                              Text(
+                                l.sub!,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: MonthlyCashFlowPage._grey,
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
-                    ),
-                    Text(
-                      '${l.isIncome ? '+' : '-'}RM ${_money.format(l.amount)}',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: l.isIncome
-                            ? MonthlyCashFlowPage._green
-                            : MonthlyCashFlowPage._red,
+                      Text(
+                        '${l.isIncome ? '+' : '-'}RM ${_money.format(l.amount)}',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: l.isIncome
+                              ? MonthlyCashFlowPage._green
+                              : MonthlyCashFlowPage._red,
+                        ),
                       ),
-                    ),
-                  ],
+                      // Show an arrow for clickable income and expense records.
+                      if (l.paymentId != null || l.expense != null)
+                        const Icon(
+                          Icons.chevron_right,
+                          size: 18,
+                          color: MonthlyCashFlowPage._grey,
+                        ),
+                    ],
+                  ),
                 ),
               ),
           ],
@@ -1269,3 +1394,431 @@ class _MonthTableCard extends StatelessWidget {
     );
   }
 }
+// Opens the Payment Details bottom sheet.
+void _showPaymentDetails(BuildContext context, int paymentId) {
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.white,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(24),
+      ),
+    ),
+    builder: (_) => _PaymentDetailsSheet(paymentId: paymentId),
+  );
+}
+// ---------------------------------------------------------------------------
+// Tap a payment in the Daily list -> its details (read straight from the
+// Booking table; Customer and Payment come with it through the foreign keys).
+// ---------------------------------------------------------------------------
+// Opens the Expense Details bottom sheet.
+void _showExpenseDetails(BuildContext context, ExpenseRow expense) {
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.white,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(24),
+      ),
+    ),
+    builder: (_) => _ExpenseDetailsSheet(expense: expense),
+  );
+}
+
+// Displays the complete information of one expense record.
+class _ExpenseDetailsSheet extends StatelessWidget {
+  const _ExpenseDetailsSheet({required this.expense});
+
+  final ExpenseRow expense;
+
+  static final _money = NumberFormat('#,##0.00');
+
+  // Reusable row for displaying expense information.
+  Widget _row(String label, String? value) {
+    final displayValue =
+    value == null || value.trim().isEmpty ? '-' : value.trim();
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 125,
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: MonthlyCashFlowPage._grey,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              displayValue,
+              style: const TextStyle(fontWeight: FontWeight.w500),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final receiptImage = expense.receiptImage?.trim();
+
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Sheet heading.
+            Row(
+              children: [
+                const Icon(
+                  Icons.receipt_long_rounded,
+                  color: AppColors.primaryIndigo,
+                ),
+                const SizedBox(width: 10),
+                const Expanded(
+                  child: Text(
+                    'Expense Details',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.close),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 16),
+
+            // Expense amount and category.
+            Text(
+              'RM ${_money.format(expense.amount)}',
+              style: const TextStyle(
+                fontSize: 26,
+                fontWeight: FontWeight.bold,
+                color: MonthlyCashFlowPage._red,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              expense.typeLabel,
+              style: const TextStyle(
+                color: MonthlyCashFlowPage._grey,
+              ),
+            ),
+
+            const Divider(height: 28),
+
+            // Expense information.
+            _row('Expense ID', '#${expense.id}'),
+            _row(
+              'Date',
+              DateFormat('d MMMM yyyy').format(expense.date),
+            ),
+            _row('Expense Type', expense.typeLabel),
+            _row('Entry Method', expense.entryMethod),
+            _row('Receipt Number', expense.receiptNumber),
+            _row('Description', expense.description),
+
+            const SizedBox(height: 18),
+
+            // Receipt image preview.
+            const Text(
+              'Receipt Image',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 10),
+
+            if (receiptImage == null || receiptImage.isEmpty)
+              const Text(
+                'No receipt image available.',
+                style: TextStyle(
+                  color: MonthlyCashFlowPage._grey,
+                ),
+              )
+            else if (receiptImage.startsWith('http://') ||
+                receiptImage.startsWith('https://'))
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.network(
+                  receiptImage,
+                  width: double.infinity,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => const Text(
+                    'Unable to load receipt image.',
+                  ),
+                ),
+              )
+            else
+              const Text(
+                'Ms Voon, please note that all images will be deleted every two years. Therefore, kindly download the annual Excel file and save all associated images for long-term storage.',
+                style: TextStyle(
+                  color: MonthlyCashFlowPage._grey,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PaymentDetailsSheet extends StatefulWidget {
+  const _PaymentDetailsSheet({required this.paymentId});
+
+  final int paymentId;
+
+  @override
+  State<_PaymentDetailsSheet> createState() => _PaymentDetailsSheetState();
+}
+
+class _PaymentDetailsSheetState extends State<_PaymentDetailsSheet> {
+  static final _money = NumberFormat('#,##0.00');
+
+  late Future<List<Map<String, dynamic>>> _future = _load();
+
+  Future<List<Map<String, dynamic>>> _load() async {
+    final rows = await Supabase.instance.client
+        .from('Booking')
+        .select('''
+          *,
+          Customer ( Customer_Name, Customer_Phone ),
+          Payment ( Payment_Status, Payment_Method, Payment_Date ),
+          Assignment ( Worker_ID, Worker ( Worker_Name ) )
+        ''')
+        .eq('Payment_ID', widget.paymentId)
+        .order('Service_Date');
+    return List<Map<String, dynamic>>.from(rows);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.85,
+        ),
+        child: FutureBuilder<List<Map<String, dynamic>>>(
+          future: _future,
+          builder: (context, snap) {
+            if (snap.connectionState != ConnectionState.done) {
+              return const SizedBox(
+                height: 200,
+                child: Center(child: CircularProgressIndicator()),
+              );
+            }
+            if (snap.hasError) {
+              return SizedBox(
+                height: 200,
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text('Could not load the payment details.'),
+                      TextButton(
+                        onPressed: () => setState(() => _future = _load()),
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+            return _content(snap.data ?? const []);
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _content(List<Map<String, dynamic>> rows) {
+    if (rows.isEmpty) {
+      return const SizedBox(
+        height: 160,
+        child: Center(child: Text('No bookings found for this payment.')),
+      );
+    }
+
+    final bookings = rows.map(Booking.fromMap).toList();
+    final pay = rows.first['Payment'] is Map
+        ? rows.first['Payment'] as Map
+        : const {};
+
+    final status = pay['Payment_Status']?.toString() ?? '-';
+    final method = pay['Payment_Method']?.toString();
+    final payDate = DateTime.tryParse('${pay['Payment_Date']}');
+    final paid = status == 'Paid';
+    final statusColor = paid ? MonthlyCashFlowPage._green : Colors.orange.shade800;
+
+    final customers = bookings
+        .map((b) => b.customerName)
+        .where((n) => n.isNotEmpty)
+        .toSet()
+        .join(', ');
+    final total = bookings.fold<double>(0, (s, b) => s + b.servicePrice);
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.receipt_long_rounded,
+                  color: AppColors.primaryIndigo),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  customers.isEmpty ? 'Payment Details' : customers,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              Container(
+                padding:
+                const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: statusColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  status,
+                  style: TextStyle(
+                    color: statusColor,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          _row('Customer', customers.isEmpty ? '-' : customers),
+          _row(
+            'Payment date',
+            payDate == null ? '-' : DateFormat('d MMMM yyyy').format(payDate),
+          ),
+          _row('Payment method',
+              (method == null || method.trim().isEmpty) ? '-' : method.trim()),
+          _row('Total', 'RM ${_money.format(total)}', bold: true),
+          const SizedBox(height: 14),
+          Text(
+            bookings.length == 1 ? 'Booking' : 'Bookings (${bookings.length})',
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+          ),
+          const SizedBox(height: 8),
+          for (final b in bookings) _bookingCard(b),
+        ],
+      ),
+    );
+  }
+
+  Widget _bookingCard(Booking b) {
+    final date = DateFormat('EEE, d MMM yyyy').format(b.serviceDate);
+    final time = _shortTime(b.serviceTime);
+    final notes = b.additionalNotes?.trim() ?? '';
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Booking #${b.bookingId}',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
+              Text(
+                'RM ${_money.format(b.servicePrice)}',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: MonthlyCashFlowPage._green,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          _line(Icons.person_outline,
+              b.customerPhone.isEmpty
+                  ? b.customerName
+                  : '${b.customerName} · ${b.customerPhone}'),
+          _line(Icons.event_outlined, time.isEmpty ? date : '$date · $time'),
+          if (b.serviceAddress.isNotEmpty)
+            _line(Icons.location_on_outlined, b.serviceAddress),
+          _line(Icons.groups_outlined, b.workerNamesDisplay),
+          if (notes.isNotEmpty) _line(Icons.notes_outlined, notes),
+        ],
+      ),
+    );
+  }
+
+  Widget _line(IconData icon, String text) => Padding(
+    padding: const EdgeInsets.only(top: 3),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 16, color: AppColors.primaryIndigo),
+        const SizedBox(width: 8),
+        Expanded(child: Text(text, style: const TextStyle(fontSize: 13))),
+      ],
+    ),
+  );
+
+  Widget _row(String label, String value, {bool bold = false}) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 120,
+          child: Text(
+            label,
+            style: const TextStyle(color: MonthlyCashFlowPage._grey),
+          ),
+        ),
+        Expanded(
+          child: Text(
+            value,
+            style: TextStyle(
+              fontWeight: bold ? FontWeight.bold : FontWeight.w500,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  /// "14:30:00" -> "14:30"
+  static String _shortTime(String t) {
+    final m = RegExp(r'^(\d{1,2}):(\d{2})').firstMatch(t.trim());
+    return m == null ? t.trim() : '${m.group(1)}:${m.group(2)}';
+  }
+
+}
+

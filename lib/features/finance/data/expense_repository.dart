@@ -5,26 +5,32 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../domain/expense.dart';
 import '../domain/expense_columns.dart';
 import '../domain/expense_type.dart';
+import '/services/image_compression_service.dart';
 
-/// Talks to Supabase: table `business_expenses` + private bucket `receipts`.
+/// Talks to Supabase: Business_Expenses table + private receipts bucket.
 class ExpenseRepository {
   ExpenseRepository(this._client);
 
   final SupabaseClient _client;
 
+  // Supabase table and Storage bucket names.
   static const _table = ExpenseColumns.table;
   static const _bucket = 'receipts';
 
+  // Convert DateTime into the YYYY-MM-DD format required by Supabase.
   String _day(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-'
-      '${d.month.toString().padLeft(2, '0')}-'
-      '${d.day.toString().padLeft(2, '0')}';
+          '${d.month.toString().padLeft(2, '0')}-'
+          '${d.day.toString().padLeft(2, '0')}';
 
-  /// All expenses in a given month, newest first.
+  // ---------------------------------------------------------------
+  // Fetch expenses for a given month, newest first.
+  // ---------------------------------------------------------------
   Future<List<Expense>> fetchByMonth(int year, int month) async {
     final start = DateTime(year, month, 1);
     final next = DateTime(year, month + 1, 1);
 
+    // Retrieve expense records from Supabase.
     final rows = await _client
         .from(_table)
         .select()
@@ -33,11 +39,14 @@ class ExpenseRepository {
         .order(ExpenseColumns.date, ascending: false)
         .order(ExpenseColumns.createdAt, ascending: false);
 
+    // Convert database rows into Expense objects.
     return rows.map<Expense>((r) => Expense.fromMap(r)).toList();
   }
 
-  /// Uploads the receipt (if any) then inserts the row.
-  /// If the insert fails, the uploaded image is removed again.
+  // ---------------------------------------------------------------
+  // Add a new expense and upload its receipt if provided.
+  // If database insertion fails, remove the uploaded image.
+  // ---------------------------------------------------------------
 
   Future<void> add({
     required ExpenseType type,
@@ -45,7 +54,7 @@ class ExpenseRepository {
     required DateTime date,
     required EntryMethod method,
     String? receiptNumber,
-    String? description, // Custom description for Others.
+    String? description,
     File? receipt,
   }) async {
     // Check the current Supabase login session.
@@ -56,52 +65,55 @@ class ExpenseRepository {
     String? path;
     bool imageUploaded = false;
 
-    // Track the current saving step.
+    // Track the current saving step for debugging.
     String currentStep = 'Starting save process';
 
     try {
-      // STEP 1: Upload receipt image if selected.
+      // STEP 1: Compress and upload receipt image if selected.
       if (receipt != null) {
-        currentStep = 'Uploading receipt image';
-        print('STEP 1: Starting receipt upload');
+        currentStep = 'Compressing receipt image';
 
-        // Determine the image format.
-        final name = receipt.path.toLowerCase();
-        final isPng = name.endsWith('.png');
-        final ext = isPng ? 'png' : 'jpg';
+        // Compress the original receipt into JPEG format.
+        final compressedReceipt =
+        await ImageCompressionService.compressReceipt(receipt);
 
-        // Generate a unique file path.
+        // Print original and compressed image sizes.
+        print('Original size: ${receipt.lengthSync()} bytes');
+        print('Compressed size: ${compressedReceipt.lengthSync()} bytes');
+
+        // Generate a unique storage path.
         final uid = user?.id ?? 'anonymous';
-        path = '$uid/${DateTime.now().millisecondsSinceEpoch}.$ext';
+        path = '$uid/${DateTime.now().millisecondsSinceEpoch}.jpg';
 
-        // Upload the image to Supabase Storage.
+        // Upload the compressed image to Supabase Storage.
+        currentStep = 'Uploading compressed receipt image';
+
         await _client.storage.from(_bucket).upload(
           path,
-          receipt,
-          fileOptions: FileOptions(
-            contentType: isPng ? 'image/png' : 'image/jpeg',
+          compressedReceipt,
+          fileOptions: const FileOptions(
+            contentType: 'image/jpeg',
             upsert: false,
           ),
         );
 
+        // Mark the upload as successful.
         imageUploaded = true;
-        print('STEP 2: Receipt uploaded successfully');
-        print('Receipt path: $path');
+        print('Receipt uploaded successfully: $path');
       } else {
+        // Continue saving without a receipt image.
         print('No receipt selected');
       }
 
-      // STEP 2: Insert expense into Supabase Database.
+      // STEP 2: Insert expense information into Supabase Database.
       currentStep = 'Inserting expense into database';
-      print('STEP 3: Starting database insert');
-
 
       await _client.from(_table).insert({
-        // Save the basic expense information.
+        // Save basic expense information.
         ExpenseColumns.entryMethod: method.dbValue,
         ExpenseColumns.date: _day(date),
         ExpenseColumns.type: type.dbValue,
-        ExpenseColumns.amount: double.parse(amount.toStringAsFixed(2)),
+        ExpenseColumns.amount: amount,
 
         // Save receipt number if provided.
         ExpenseColumns.receiptNum:
@@ -109,7 +121,7 @@ class ExpenseRepository {
             ? null
             : receiptNumber.trim(),
 
-        // Save custom description for Others.
+        // Save custom expense description.
         ExpenseColumns.description:
         (description == null || description.trim().isEmpty)
             ? null
@@ -119,18 +131,16 @@ class ExpenseRepository {
         ExpenseColumns.receiptImage: path,
       });
 
-
       // Confirm successful database insertion.
-      print('STEP 4: Database insert successful');
+      print('STEP 3: Database insert successful');
       print('Expense saved successfully!');
-
     } catch (e, stackTrace) {
       // Display the exact step and error.
       print('SAVE EXPENSE FAILED AT: $currentStep');
       print('SAVE EXPENSE ERROR: $e');
       print('STACK TRACE: $stackTrace');
 
-      // Remove the image if the database insert failed.
+      // Remove the uploaded image if database insertion failed.
       if (imageUploaded && path != null) {
         try {
           await _client.storage.from(_bucket).remove([path]);
@@ -144,9 +154,12 @@ class ExpenseRepository {
     }
   }
 
+
+  // ---------------------------------------------------------------
   // Update an existing expense record in Supabase.
+  // ---------------------------------------------------------------
   Future<void> update({
-    required String id,
+    required int id,
     required ExpenseType type,
     required double amount,
     required DateTime date,
@@ -155,23 +168,21 @@ class ExpenseRepository {
     String? description,
     String? receiptImagePath,
   }) async {
-    // Convert the String ID into an integer because Expenses_ID is bigint.
-    final expenseId = int.parse(id);
-
     // Update the existing expense record.
     await _client.from(_table).update({
+      // Update basic expense information.
       ExpenseColumns.entryMethod: method.dbValue,
       ExpenseColumns.date: _day(date),
       ExpenseColumns.type: type.dbValue,
       ExpenseColumns.amount: amount,
 
-      // Save receipt number if provided.
+      // Update receipt number.
       ExpenseColumns.receiptNum:
       (receiptNumber == null || receiptNumber.trim().isEmpty)
           ? null
           : receiptNumber.trim(),
 
-      // Save description for Others category.
+      // Save or clear the custom expense description.
       ExpenseColumns.description:
       (description == null || description.trim().isEmpty)
           ? null
@@ -179,28 +190,29 @@ class ExpenseRepository {
 
       // Keep the existing receipt image path.
       ExpenseColumns.receiptImage: receiptImagePath,
-    }).eq(ExpenseColumns.id, expenseId);
+    }).eq(ExpenseColumns.id, id);
   }
-  // Delete an expense record from Supabase.
-  Future<void> delete(String id) async {
-    // Convert the String ID into an integer.
-    final expenseId = int.parse(id);
 
+  // ---------------------------------------------------------------
+  // Delete an expense record and its associated receipt image.
+  // ---------------------------------------------------------------
+  Future<void> delete(int id) async {
     // Find the existing expense before deleting it.
     final row = await _client
         .from(_table)
         .select(ExpenseColumns.receiptImage)
-        .eq(ExpenseColumns.id, expenseId)
+        .eq(ExpenseColumns.id, id)
         .maybeSingle();
 
     // Get the stored receipt image path.
-    final receiptPath = row?[ExpenseColumns.receiptImage] as String?;
+    final receiptPath =
+    row?[ExpenseColumns.receiptImage] as String?;
 
     // Delete the expense record from the database.
     await _client
         .from(_table)
         .delete()
-        .eq(ExpenseColumns.id, expenseId);
+        .eq(ExpenseColumns.id, id);
 
     // Remove the receipt image from Supabase Storage if it exists.
     if (receiptPath != null && receiptPath.isNotEmpty) {
@@ -208,13 +220,15 @@ class ExpenseRepository {
         await _client.storage.from(_bucket).remove([receiptPath]);
       } catch (e) {
         // The database record is already deleted.
-        // Log the image deletion error for debugging.
         print('Receipt image deletion failed: $e');
       }
     }
   }
 
-  /// Temporary link (1 hour) so the admin can view a stored receipt.
+  // ---------------------------------------------------------------
+  // Generate a temporary signed URL (valid for one hour).
+  // Used to display a stored receipt image.
+  // ---------------------------------------------------------------
   Future<String> receiptUrl(String path) =>
       _client.storage.from(_bucket).createSignedUrl(path, 3600);
 }

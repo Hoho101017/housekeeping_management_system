@@ -9,29 +9,25 @@ class Expense {
     required this.type,
     required this.amount,
     required this.date,
-    required this.entryMethod,
     this.receiptNumber,
+    this.entryMethod,
     this.receiptImagePath,
-    this.description,
+    this.description, // Add description.
   });
 
-  // Basic expense information.
-  final String id;
+  final int id;
   final ExpenseType type;
   final double amount;
   final DateTime date;
-  final EntryMethod entryMethod;
-
-  // Optional receipt information.
   final String? receiptNumber;
-
-  // Path inside the private receipts storage bucket.
+  final EntryMethod? entryMethod;
   final String? receiptImagePath;
 
-  // Custom description, mainly used when category is Others.
+  // Custom description for Others.
   final String? description;
 
-  // Convert a Supabase database row into an Expense object.
+
+// Convert a Supabase database row into an Expense object.
   factory Expense.fromMap(Map<String, dynamic> m) {
     // Read and validate the expense category.
     final typeValue = m[ExpenseColumns.type] as String?;
@@ -45,7 +41,7 @@ class Expense {
 
     return Expense(
       // Read basic expense information.
-      id: m[ExpenseColumns.id].toString(),
+      id: (m[ExpenseColumns.id] as num).toInt(),
       type: expenseType,
       amount: (m[ExpenseColumns.amount] as num).toDouble(),
       date: DateTime.parse(m[ExpenseColumns.date] as String),

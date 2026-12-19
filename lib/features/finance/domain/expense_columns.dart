@@ -17,7 +17,7 @@ class ExpenseColumns {
   static const receiptNum = 'Receipt_Num';
   static const receiptImage = 'Receipt_Image';
   // Custom description for Others category.
-  static const description = 'Expense_Description';
+  static const description = 'Other_Description';
   // Timestamp column
   static const createdAt = 'created_at';
 }

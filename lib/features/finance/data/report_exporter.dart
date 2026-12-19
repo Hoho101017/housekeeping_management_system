@@ -1,11 +1,16 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:excel/excel.dart';
+// Syncfusion creates Excel workbooks and embeds receipt images.
+import 'package:syncfusion_flutter_xlsio/xlsio.dart';
+
+// Supabase downloads the original receipt image bytes.
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart' as pdf;
 import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
+
 
 import '../domain/cash_flow.dart';
 
@@ -160,71 +165,242 @@ class ReportExporter {
   }
 
   // ---------------------------------------------------------- Excel
-  static List<int> buildExcel(YearData d, int month, {bool annual = false}) {
+  // Generates financial records and optionally embeds receipt photos.
+  static Future<List<int>> buildExcel(
+      YearData d,
+      int month, {
+        bool annual = false,
+        bool includePhotos = false,
+      }) async {
+    // Select the monthly or annual financial totals.
     final m = annual ? d.yearTotals : d.months[month - 1];
     final day = DateFormat('yyyy-MM-dd');
-    final ex = Excel.createExcel();
 
-    TextCellValue t(String s) => TextCellValue(s);
-    DoubleCellValue n(double v) => DoubleCellValue(double.parse(v.toStringAsFixed(2)));
+    // Create a workbook and rename its default worksheet.
+    final workbook = Workbook();
+    final summary = workbook.worksheets[0];
+    summary.name = 'Summary';
 
-    // Summary
-    final s = ex['Summary'];
-    s.appendRow([
-      t(annual ? 'Annual Cash Flow Statement' : 'Monthly Cash Flow Statement'),
-      t(annual ? '${d.year}' : _monthName(d.year, month)),
-    ]);
-    s.appendRow([t('')]);
-    s.appendRow([t('Total Income'), n(m.income)]);
-    for (final e in expenseLines(m)) {
-      s.appendRow([t('  ${e.key}'), n(e.value)]);
-    }
-    s.appendRow([t('Total Expenses'), n(m.expenses)]);
-    s.appendRow([t(m.net >= 0 ? 'Net Profit' : 'Net Deficit'), n(m.net)]);
+    try {
+      // Create the remaining financial worksheets.
+      final incomeSheet = workbook.worksheets.addWithName('Income');
+      final expenseSheet =
+      workbook.worksheets.addWithName('Business Expenses');
+      final salarySheet = workbook.worksheets.addWithName('Salaries');
 
-    // Income
-    final inc = ex['Income'];
-    inc.appendRow([t('Payment ID'), t('Payment Date'), t('Amount (RM)')]);
-    for (final r in d.income.where((r) => annual || r.date.month == month)) {
-      inc.appendRow([IntCellValue(r.paymentId), t(day.format(r.date)), n(r.amount)]);
-    }
+      // Create the receipt worksheet only when photos are requested.
+      final Worksheet? photoSheet = includePhotos
+          ? workbook.worksheets.addWithName('Receipt Photos')
+          : null;
 
-    // Business expenses
-    final exp = ex['Business Expenses'];
-    exp.appendRow([t('Date'), t('Type'), t('Receipt No.'), t('Amount (RM)')]);
-    for (final r in d.expenses.where((r) => annual || r.date.month == month)) {
-      exp.appendRow([
-        t(day.format(r.date)),
-        t(r.typeLabel),
-        t(r.receiptNumber ?? ''),
-        n(r.amount),
-      ]);
-    }
+      // Set up the Summary worksheet.
+      summary.getRangeByName('A1').setText(
+        annual ? 'Annual Cash Flow Statement' : 'Monthly Cash Flow Statement',
+      );
+      summary.getRangeByName('B1').setText(
+        annual ? '${d.year}' : _monthName(d.year, month),
+      );
 
-    // Salaries
-    final sal = ex['Salaries'];
-    sal.appendRow([t('Worker ID'), t('Total Jobs'), t('Total Salary (RM)')]);
-    for (final r in d.salaries.where((r) => annual || r.month == month)) {
-      sal.appendRow([IntCellValue(r.workerId), IntCellValue(r.jobs), n(r.total)]);
-    }
+      summary.getRangeByName('A3').setText('Total Income');
+      summary.getRangeByName('B3').setNumber(m.income);
 
-    if (annual) {
-      final mo = ex['Monthly'];
-      mo.appendRow([
-        t('Month'), t('Income (RM)'), t('Business Expenses (RM)'),
-        t('Salaries (RM)'), t('Net (RM)'),
-      ]);
-      for (var i = 0; i < 12; i++) {
-        final x = d.months[i];
-        mo.appendRow([
-          t(DateFormat('MMMM').format(DateTime(d.year, i + 1))),
-          n(x.income), n(x.businessExpenses), n(x.salary), n(x.net),
-        ]);
+      var summaryRow = 4;
+
+      // Add each expense category to the Summary worksheet.
+      for (final e in expenseLines(m)) {
+        summary.getRangeByIndex(summaryRow, 1).setText('  ${e.key}');
+        summary.getRangeByIndex(summaryRow, 2).setNumber(e.value);
+        summaryRow++;
       }
-    }
 
-    ex.delete('Sheet1');
-    return ex.save() ?? <int>[];
+      summary.getRangeByIndex(summaryRow, 1).setText('Total Expenses');
+      summary.getRangeByIndex(summaryRow, 2).setNumber(m.expenses);
+      summaryRow++;
+
+      summary.getRangeByIndex(summaryRow, 1).setText(
+        m.net >= 0 ? 'Net Profit' : 'Net Deficit',
+      );
+      summary.getRangeByIndex(summaryRow, 2).setNumber(m.net);
+
+      // Set up the Income worksheet.
+      incomeSheet.getRangeByName('A1:C1').setText('Payment ID');
+      incomeSheet.getRangeByName('B1').setText('Payment Date');
+      incomeSheet.getRangeByName('C1').setText('Amount (RM)');
+
+      var incomeRow = 2;
+
+      for (final r in d.income.where(
+            (r) => annual || r.date.month == month,
+      )) {
+        incomeSheet.getRangeByIndex(incomeRow, 1).setNumber(
+          r.paymentId.toDouble(),
+        );
+        incomeSheet.getRangeByIndex(incomeRow, 2).setText(day.format(r.date));
+        incomeSheet.getRangeByIndex(incomeRow, 3).setNumber(r.amount);
+        incomeRow++;
+      }
+
+      // Set up the Business Expenses worksheet.
+      expenseSheet.getRangeByIndex(1, 1).setText('Date');
+      expenseSheet.getRangeByIndex(1, 2).setText('Type');
+      expenseSheet.getRangeByIndex(1, 3).setText('Receipt No.');
+      expenseSheet.getRangeByIndex(1, 4).setText('Amount (RM)');
+      expenseSheet.getRangeByIndex(1, 5).setText('Receipt Photo');
+
+      // Set the thumbnail column width.
+      expenseSheet.setColumnWidthInPixels(5, 140);
+
+      // Prepare the Receipt Photos worksheet.
+      if (photoSheet != null) {
+        photoSheet.getRangeByName('A1').setText('Receipt Photos');
+        photoSheet.getRangeByName('A2').setText(
+          'Click a thumbnail in Business Expenses to jump to its original image.',
+        );
+        photoSheet.setColumnWidthInPixels(1, 400);
+      }
+
+      var expenseRow = 2;
+      var photoRow = 4;
+
+      // Export expense records and optionally download their receipt images.
+      for (final r in d.expenses.where(
+            (r) => annual || r.date.month == month,
+      )) {
+        expenseSheet.getRangeByIndex(expenseRow, 1).setText(
+          day.format(r.date),
+        );
+        expenseSheet.getRangeByIndex(expenseRow, 2).setText(r.typeLabel);
+        expenseSheet.getRangeByIndex(expenseRow, 3).setText(
+          r.receiptNumber ?? '',
+        );
+        expenseSheet.getRangeByIndex(expenseRow, 4).setNumber(r.amount);
+
+        if (includePhotos && photoSheet != null) {
+          final imagePath = r.receiptImage;
+
+          if (imagePath != null && imagePath.trim().isNotEmpty) {
+            try {
+              // Download the original image from the private Supabase bucket.
+              final imageBytes = await Supabase.instance.client.storage
+                  .from('receipts')
+                  .download(imagePath);
+
+              // Add the original receipt to the Receipt Photos worksheet.
+              photoSheet.getRangeByIndex(photoRow, 1).setText(
+                'Expense ID: ${r.id} | '
+                    '${r.typeLabel} | '
+                    '${day.format(r.date)} | '
+                    'RM ${r.amount.toStringAsFixed(2)}',
+              );
+
+              final fullPicture = photoSheet.pictures.addStream(
+                photoRow + 1,
+                1,
+                imageBytes,
+              );
+
+              // Display a larger version of the original image.
+              fullPicture.width = 360;
+              fullPicture.height = 270;
+
+              // Make the thumbnail row large enough to display the image.
+              photoSheet.setRowHeightInPixels(photoRow + 1, 280.0);
+
+              // Add a smaller thumbnail to the matching expense row.
+              final thumbnail = expenseSheet.pictures.addStream(
+                expenseRow,
+                5,
+                imageBytes,
+              );
+
+              thumbnail.width = 120;
+              thumbnail.height = 90;
+
+              expenseSheet.setRowHeightInPixels(expenseRow, 100.0);
+
+              // Clicking the thumbnail jumps to its full-size image.
+              final hyperlink = expenseSheet.hyperlinks.addImage(
+                thumbnail,
+                HyperlinkType.workbook,
+                "'Receipt Photos'!A${photoRow + 1}",
+              );
+
+              hyperlink.screenTip = 'Click to view the larger receipt image';
+
+              // Leave space for the next receipt.
+              photoRow += 20;
+            } catch (e) {
+              // Keep the financial record even if its image cannot be loaded.
+              expenseSheet.getRangeByIndex(expenseRow, 5).setText(
+                'Image unavailable',
+              );
+            }
+          } else {
+            expenseSheet.getRangeByIndex(expenseRow, 5).setText(
+              'No receipt image',
+            );
+          }
+        }
+
+        expenseRow++;
+      }
+
+      // Set up the Salaries worksheet.
+      salarySheet.getRangeByIndex(1, 1).setText('Worker ID');
+      salarySheet.getRangeByIndex(1, 2).setText('Total Jobs');
+      salarySheet.getRangeByIndex(1, 3).setText('Total Salary (RM)');
+
+      var salaryRow = 2;
+
+      for (final r in d.salaries.where(
+            (r) => annual || r.month == month,
+      )) {
+        // Convert integer values to double for setNumber().
+        salarySheet.getRangeByIndex(salaryRow, 1).setNumber(
+          r.workerId.toDouble(),
+        );
+
+        salarySheet.getRangeByIndex(salaryRow, 2).setNumber(
+          r.jobs.toDouble(),
+        );
+        salarySheet.getRangeByIndex(salaryRow, 3).setNumber(r.total);
+        salaryRow++;
+      }
+
+      // Add the monthly breakdown only for annual exports.
+      if (annual) {
+        final monthlySheet = workbook.worksheets.addWithName('Monthly');
+
+        monthlySheet.getRangeByIndex(1, 1).setText('Month');
+        monthlySheet.getRangeByIndex(1, 2).setText('Income (RM)');
+        monthlySheet.getRangeByIndex(1, 3).setText(
+          'Business Expenses (RM)',
+        );
+        monthlySheet.getRangeByIndex(1, 4).setText('Salaries (RM)');
+        monthlySheet.getRangeByIndex(1, 5).setText('Net (RM)');
+
+        for (var i = 0; i < 12; i++) {
+          final x = d.months[i];
+          final row = i + 2;
+
+          monthlySheet.getRangeByIndex(row, 1).setText(
+            DateFormat('MMMM').format(DateTime(d.year, i + 1)),
+          );
+          monthlySheet.getRangeByIndex(row, 2).setNumber(x.income);
+          monthlySheet.getRangeByIndex(row, 3).setNumber(
+            x.businessExpenses,
+          );
+          monthlySheet.getRangeByIndex(row, 4).setNumber(x.salary);
+          monthlySheet.getRangeByIndex(row, 5).setNumber(x.net);
+        }
+      }
+
+      // Save the workbook and return its Excel bytes.
+      return await workbook.save();
+    } finally {
+      // Release workbook resources even if exporting fails.
+      workbook.dispose();
+    }
   }
 
   // ---------------------------------------------------------- share
