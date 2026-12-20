@@ -120,6 +120,12 @@ String formatRange(WorkloadPeriod period, DateRange range) {
   }
 }
 
+// Weekly working hour limit
+const weeklyHoursLimit = 45.0;
+
+// when scheduled + completed hours > 45, return true
+bool reachWeeklyLimit(double weeklyHours) => weeklyHours > weeklyHoursLimit;
+
 // Add h to hour number
 String formatHours(double hours) {
   if (hours == hours.roundToDouble()) return '${hours.toInt()} h';
@@ -145,6 +151,9 @@ class WorkerWorkload {
 
   // Hours of services that have not yet end
   final double scheduledHours;
+
+  // Total hours
+  double get totalHours => completedHours + scheduledHours;
 
   double hoursFor(WorkloadSortKey key) =>
       key == WorkloadSortKey.completed ? completedHours : scheduledHours;
