@@ -44,11 +44,38 @@ class BookingCard extends StatelessWidget {
     return '$displayHour:${minute.toString().padLeft(2, '0')} $period';
   }
 
+  // For assignment hours calculation
+  double get serviceHours {
+    final parts = booking.serviceTime.split('-');
+
+    if (parts.length != 2) return 0;
+
+    final start = parts[0].trim().split(':');
+    final end = parts[1].trim().split(':');
+
+    if (start.length != 2 || end.length != 2) return 0;
+
+    final startMinutes =
+        int.parse(start[0]) * 60 + int.parse(start[1]);
+
+    final endMinutes =
+        int.parse(end[0]) * 60 + int.parse(end[1]);
+
+    return (endMinutes - startMinutes) / 60;
+  }
+
   @override
   Widget build(BuildContext context) {
+
     return Card(
       elevation: 1,
-      color: Colors.white,
+
+      // Special colour for full day booking column
+      color: serviceHours >= 8
+          ? Colors.cyan.withValues(alpha: 0.08)
+          : Colors.white,
+
+
       margin: const EdgeInsets.only(bottom: 12),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: InkWell(
