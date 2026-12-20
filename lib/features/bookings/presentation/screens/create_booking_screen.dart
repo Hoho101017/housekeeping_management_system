@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:housekeeping_management_system/core/theme/app_theme.dart';
+import 'package:housekeeping_management_system/core/themes/app_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../customer/presentation/screens/customer_add.dart';
-import '../../../customer/providers/customer_provider.dart';
+import '../../../customers/presentation/screens/customer_add.dart';
+import '../../../customers/providers/customer_provider.dart';
 import '../../data/booking.dart';
 import '../../providers/booking_provider.dart';
 

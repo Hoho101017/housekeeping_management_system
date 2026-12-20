@@ -1,18 +1,18 @@
 import 'dart:math';
 
-import 'package:housekeeping_management_system/core/theme/app_theme.dart';
+import 'package:housekeeping_management_system/core/themes/app_theme.dart';
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
-import 'package:housekeeping_management_system/features/worker_salary/providers/worker_salary_provider.dart';
+import 'package:housekeeping_management_system/features/workers/providers/worker_salary_provider.dart';
 
 import '../../../bookings/data/booking.dart';
 import '../../data/report_exporter.dart';
-import '../../domain/cash_flow.dart';
-import '../providers/cash_flow_providers.dart';
+import '../../data/cash_flow.dart';
+import '../../providers/cash_flow_providers.dart';
 
 /// FR-14 / FR-15: Monthly Cash Flow – statement, charts, annual summary,
 /// PDF download and Excel export.

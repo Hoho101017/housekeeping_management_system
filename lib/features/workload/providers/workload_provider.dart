@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../worker/data/worker.dart';
+import '../../workers/data/worker.dart';
 import '../data/workload.dart';
 import '../data/workload_repository.dart';
 

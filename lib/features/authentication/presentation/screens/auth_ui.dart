@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:housekeeping_management_system/core/theme/app_theme.dart';
+import 'package:housekeeping_management_system/core/themes/app_theme.dart';
 
 /*Shared UI for log in screen and sign up screen (the navy blue and gold theme)
    This UI file is designed to reduce the repetittive widgets in both screens*/

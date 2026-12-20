@@ -2,23 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:housekeeping_management_system/services/notification_service.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
+import '../data/notification_state.dart';
 
 final notificationServiceProvider = Provider<NotificationService>(
   (ref) => NotificationService(Supabase.instance.client),
 );
-
-class NotificationState {
-  final List<AppNotification> items;
-  final bool loading;
-  final String? error;
-  const NotificationState({
-    this.items = const [],
-    this.loading = false,
-    this.error,
-  });
-
-  int get unreadCount => items.where((n) => !n.isRead).length;
-}
 
 class NotificationNotifier extends Notifier<NotificationState> {
   @override

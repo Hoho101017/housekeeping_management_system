@@ -12,7 +12,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
 
-import '../domain/cash_flow.dart';
+import 'cash_flow.dart';
 
 /// Builds the monthly statement (PDF, FR-14) and the Excel export (FR-15),
 /// then opens the phone's share sheet (save to Files / Drive / WhatsApp / email).
