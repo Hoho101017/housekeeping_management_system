@@ -17,6 +17,7 @@ class SalaryResult {
   final int totalDays;
   final double totalSalary;
   final int jobsMissingHours;
+  final double? dailyRate;
   const SalaryResult({
     required this.type,
     required this.totalJobs,
@@ -24,6 +25,7 @@ class SalaryResult {
     required this.totalDays,
     required this.totalSalary,
     required this.jobsMissingHours,
+    this.dailyRate,
   });
 }
 
@@ -52,6 +54,7 @@ SalaryResult calculateSalary(
       totalDays: days,
       totalSalary: days * dailyRate,
       jobsMissingHours: 0,
+      dailyRate: dailyRate,
     );
   }
 

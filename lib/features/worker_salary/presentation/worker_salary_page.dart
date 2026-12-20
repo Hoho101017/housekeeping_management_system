@@ -194,7 +194,7 @@ class _WorkerSalaryPageState extends ConsumerState<WorkerSalaryPage> {
               DataRow(
                 cells: [
                   const DataCell(Text('Daily rate (RM)')),
-                  DataCell(Text(kDriverDailyRate.toStringAsFixed(2))),
+                  DataCell(Text(r.dailyRate!.toStringAsFixed(2))),
                 ],
               ),
             ] else ...[
