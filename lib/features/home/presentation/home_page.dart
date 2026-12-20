@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:housekeeping_management_system/core/theme/app_theme.dart';
+import 'package:housekeeping_management_system/core/themes/app_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:housekeeping_management_system/core/providers/navigation_provider.dart';
-import 'package:housekeeping_management_system/features/finance/presentation/providers/cash_flow_providers.dart';
+import 'package:housekeeping_management_system/features/finance/providers/cash_flow_providers.dart';
 import 'package:housekeeping_management_system/core/named_routes/app_routes.dart';
 import 'package:housekeeping_management_system/core/widgets/notification_bell.dart';
 import 'package:housekeeping_management_system/features/bookings/presentation/screens/booking_schedule_screen.dart';

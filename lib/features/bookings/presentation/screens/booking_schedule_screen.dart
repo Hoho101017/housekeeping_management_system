@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:housekeeping_management_system/core/theme/app_theme.dart';
+import 'package:housekeeping_management_system/core/themes/app_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 /*allow app to capture a screenshot of a Flutter widget
 and convert it into image data*/
@@ -11,7 +11,7 @@ import '../../data/booking.dart';
 import '../../providers/booking_provider.dart';
 import '../widgets/booking_card.dart';
 import 'booking_details_screen.dart';
-import '../../../customer/presentation/screens/customer_detail.dart';
+import '../../../customers/presentation/screens/customer_detail.dart';
 import 'create_booking_screen.dart';
 
 

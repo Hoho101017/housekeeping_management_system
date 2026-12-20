@@ -1,13 +1,13 @@
 import 'dart:io';
-import 'package:housekeeping_management_system/core/theme/app_theme.dart';
+import 'package:housekeeping_management_system/core/themes/app_theme.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/providers/navigation_provider.dart';
-import '../../domain/expense_type.dart';
-import '../providers/expense_providers.dart';
-import '../widgets/receipt_camera_view.dart';
+import '../../data/expense_type.dart';
+import '../../providers/expense_providers.dart';
+import '../../../receipt_scanning/presentation/receipt_camera_view.dart';
 import 'add_expense_page.dart';
 import 'expense_records_page.dart';
 

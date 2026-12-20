@@ -1,6 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../worker/data/worker.dart';
+import '../../workers/data/worker.dart';
 import 'workload.dart';
 
 class WorkloadRepository {

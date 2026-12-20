@@ -1,4 +1,4 @@
-import '../../worker/data/worker.dart';
+import '../../workers/data/worker.dart';
 
 enum WorkloadPeriod {
   day('Day'),

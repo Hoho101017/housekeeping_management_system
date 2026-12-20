@@ -2,10 +2,10 @@ import 'dart:math';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../domain/cash_flow.dart';
-import '../domain/cash_flow_columns.dart';
-import '../domain/expense_columns.dart';
-import '../domain/expense_type.dart';
+import 'cash_flow.dart';
+import 'cash_flow_columns.dart';
+import 'expense_columns.dart';
+import 'expense_type.dart';
 
 typedef _Row = Map<String, dynamic>;
 

@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:housekeeping_management_system/core/theme/app_theme.dart';
+import 'package:housekeeping_management_system/core/themes/app_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '/core/providers/navigation_provider.dart';
+import '../providers/navigation_provider.dart';
 import 'package:housekeeping_management_system/features/notifications/providers/notifications_provider.dart';
 import 'package:housekeeping_management_system/features/bookings/presentation/screens/create_booking_screen.dart';
 class BottomNavBar extends ConsumerWidget {

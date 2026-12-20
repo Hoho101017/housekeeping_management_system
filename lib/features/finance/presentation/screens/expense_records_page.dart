@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:housekeeping_management_system/core/theme/app_theme.dart';
+import 'package:housekeeping_management_system/core/themes/app_theme.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../domain/expense.dart';
-import '../../domain/expense_type.dart';
-import '../providers/expense_providers.dart';
+import '../../data/expense.dart';
+import '../../data/expense_type.dart';
+import '../../providers/expense_providers.dart';
 import '../widgets/expense_details_sheet.dart';
 
 

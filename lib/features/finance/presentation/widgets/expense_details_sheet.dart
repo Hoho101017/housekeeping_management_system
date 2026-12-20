@@ -1,12 +1,12 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:housekeeping_management_system/core/theme/app_theme.dart';
+import 'package:housekeeping_management_system/core/themes/app_theme.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../domain/expense.dart';
-import '../../domain/expense_type.dart';
-import '../providers/expense_providers.dart';
+import '../../data/expense.dart';
+import '../../data/expense_type.dart';
+import '../../providers/expense_providers.dart';
 import '../screens/add_expense_page.dart';
 
 // Bottom sheet displaying one expense's details and receipt image.

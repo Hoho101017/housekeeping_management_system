@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:housekeeping_management_system/core/theme/app_theme.dart';
+import 'package:housekeeping_management_system/core/themes/app_theme.dart';
 
-import 'package:housekeeping_management_system/features/worker/data/worker.dart';
-import 'package:housekeeping_management_system/features/worker/presentation/screens/worker_detail.dart';
+import 'package:housekeeping_management_system/features/workers/data/worker.dart';
+import 'package:housekeeping_management_system/features/workers/presentation/screens/worker_detail.dart';
 
 import '../../providers/workload_provider.dart';
 import '../../data/workload.dart';

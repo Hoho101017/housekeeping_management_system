@@ -2,9 +2,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/providers/navigation_provider.dart';
-import '../../../../core/widgets/bottom_navigation_bar.dart';
-import '../../../../core/named_routes/app_routes.dart';
+import '../../../core/providers/navigation_provider.dart';
+import '../../../core/widgets/bottom_navigation_bar.dart';
+import '../../../core/named_routes/app_routes.dart';
 
 import 'home_page.dart';
 import '../../bookings/presentation/screens/booking_schedule_screen.dart';
