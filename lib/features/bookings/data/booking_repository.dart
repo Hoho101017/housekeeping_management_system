@@ -59,14 +59,13 @@ class BookingRepository {
     return List<Map<String, dynamic>>.from(response);
   }
 
-  // Retrieve active maids only for assignment
+  // Retrieve active workers for assignment
   Future<List<Map<String, dynamic>>> getWorkers() async {
     final response = await _supabase
         .from('Worker')
         .select(
       'Worker_ID, Worker_Name, Worker_Phone, Worker_Type, Is_Active',
     )
-        .eq('Worker_Type', 'Maid')
         .eq('Is_Active', true)
         .order('Worker_Name');
 
@@ -440,28 +439,61 @@ class BookingRepository {
     }
   }
 
-  // Add one worker to a booking without removing its existing assignments.
+  // Add one worker to a booking without removing existing assignments
   Future<void> addWorkerToBooking({
     required int bookingId,
     required int workerId,
     required DateTime serviceDate,
     required String serviceTime,
   }) async {
-    final available = await isWorkerAvailable(
-      workerId: workerId,
-      serviceDate: serviceDate,
-      serviceTime: serviceTime,
-      excludeBookingId: bookingId,
-    );
-    if (!available) {
-      throw Exception('Worker already has an overlapping booking.');
+
+    // Retrieve worker type and active status
+    final workerResponse = await _supabase
+        .from('Worker')
+        .select('Worker_Type, Is_Active')
+        .eq('Worker_ID', workerId)
+        .maybeSingle();
+
+    if (workerResponse == null ||
+        workerResponse['Is_Active'] != true) {
+      throw Exception('Worker does not exist or is inactive.');
     }
 
+    final workerType = workerResponse['Worker_Type']
+        ?.toString()
+        .trim()
+        .toLowerCase();
+
+    // Maids must pass the overlapping booking validation
+    if (workerType == 'maid') {
+      final available = await isWorkerAvailable(
+        workerId: workerId,
+        serviceDate: serviceDate,
+        serviceTime: serviceTime,
+        excludeBookingId: bookingId,
+      );
+
+      if (!available) {
+        throw Exception(
+          'Maid already has an overlapping booking.',
+        );
+      }
+    }
+    // Drivers are assigned at day level, so overlapping
+    // booking times are allowed for driver assignments
+    else if (workerType != 'driver') {
+      throw Exception('Invalid worker type.');
+    }
+
+    // Insert assignment without removing other workers.
     await _supabase.from('Assignment').upsert({
       'Booking_ID': bookingId,
       'Worker_ID': workerId,
       'Assignment_Hours': calculateAssignmentHours(serviceTime),
-    }, onConflict: 'Booking_ID,Worker_ID', ignoreDuplicates: true);
+    },
+      onConflict: 'Booking_ID,Worker_ID',
+      ignoreDuplicates: true,
+    );
   }
 
   // Calculate assignment hours from the service time
