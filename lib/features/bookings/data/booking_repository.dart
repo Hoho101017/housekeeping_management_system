@@ -26,7 +26,8 @@ class BookingRepository {
             Worker_ID,
             Assignment_Hours,
             Worker (
-              Worker_Name
+              Worker_Name,
+              Worker_Type
             )
           )
         ''')
@@ -58,15 +59,128 @@ class BookingRepository {
     return List<Map<String, dynamic>>.from(response);
   }
 
-  // Retrieve workers for assignment
+  // Retrieve active maids only for assignment
   Future<List<Map<String, dynamic>>> getWorkers() async {
     final response = await _supabase
         .from('Worker')
-        .select('Worker_ID, Worker_Name, Worker_Phone, Worker_Type, Is_Active')
+        .select(
+      'Worker_ID, Worker_Name, Worker_Phone, Worker_Type, Is_Active',
+    )
+        .eq('Worker_Type', 'Maid')
+        .eq('Is_Active', true)
         .order('Worker_Name');
 
     return List<Map<String, dynamic>>.from(response);
   }
+
+  // Retrieve driver names assigned to bookings on a specific date
+  Future<List<String>> getDriverNamesByDate(DateTime serviceDate) async {
+    final dateString = serviceDate.toIso8601String().split('T').first;
+
+    // Retrieve bookings on the selected date,
+    // together with their assignments and assigned workers.
+    final response = await _supabase
+        .from('Booking')
+        .select('''
+        Booking_ID,
+        Service_Date,
+        Assignment (
+          Worker (
+            Worker_Name,
+            Worker_Type
+          )
+        )
+      ''')
+        .eq('Service_Date', dateString);
+
+    final driverNames = <String>{};
+
+    for (final booking in response) {
+      final assignments = booking['Assignment'] as List? ?? [];
+
+      for (final assignment in assignments) {
+        final worker = assignment['Worker'];
+
+        if (worker == null) continue;
+
+        if (worker['Worker_Type']?.toString() == 'Driver') {
+          final driverName = worker['Worker_Name']?.toString();
+
+          if (driverName != null && driverName.isNotEmpty) {
+            driverNames.add(driverName);
+          }
+        }
+      }
+    }
+
+    return driverNames.toList();
+  }
+
+
+  // Retrieve the dates on which a selected driver has assignments.
+  Future<Set<DateTime>> getDriverAssignedDates(int workerId) async {
+    // Retrieve all booking IDs assigned to this worker
+    final assignmentResponse = await _supabase
+        .from('Assignment')
+        .select('Booking_ID')
+        .eq('Worker_ID', workerId);
+
+    final bookingIds = (assignmentResponse as List)
+        .map((row) => (row['Booking_ID'] as num).toInt())
+        .toSet()
+        .toList();
+
+    if (bookingIds.isEmpty) {
+      return <DateTime>{};
+    }
+
+    // Retrieve the service dates for those bookings.
+    final bookingResponse = await _supabase
+        .from('Booking')
+        .select('Service_Date')
+        .inFilter('Booking_ID', bookingIds);
+
+    final dates = <DateTime>{};
+
+    for (final row in bookingResponse) {
+      final value = row['Service_Date'];
+
+      if (value == null) continue;
+
+      final date = DateTime.parse(value.toString());
+
+      dates.add(DateTime(date.year, date.month, date.day));
+    }
+
+    return dates;
+  }
+
+  // Remove only the selected driver's assignments on a specific date
+  // The Booking records and other workers' assignments remain unchanged
+  Future<void> removeDriverFromDate({
+    required int workerId,
+    required DateTime serviceDate,
+  }) async {
+    final dateString = serviceDate.toIso8601String().split('T').first;
+
+    final bookingResponse = await _supabase
+        .from('Booking')
+        .select('Booking_ID')
+        .eq('Service_Date', dateString);
+
+    final bookingIds = (bookingResponse as List)
+        .map((booking) => (booking['Booking_ID'] as num).toInt())
+        .toList();
+
+    if (bookingIds.isEmpty) return;
+
+    await _supabase
+        .from('Assignment')
+        .delete()
+        .eq('Worker_ID', workerId)
+        .inFilter('Booking_ID', bookingIds);
+  }
+
 
   // Create a payment after creating booking
   // Payment_ID is auto-generated
@@ -183,7 +297,7 @@ class BookingRepository {
     await _supabase.from('Booking').delete().eq('Booking_ID', bookingId);
   }
 
-  // Check whether a worker is available during the requested time
+  // Check whether a worker(maid) is available during the requested time
   // Overlapping time ranges are not allowed
   Future<bool> isWorkerAvailable({
     required int workerId,
@@ -191,6 +305,20 @@ class BookingRepository {
     required String serviceTime,
     int? excludeBookingId,
   }) async {
+
+    final workerResponse = await _supabase
+        .from('Worker')
+        .select('Worker_Type, Is_Active')
+        .eq('Worker_ID', workerId)
+        .maybeSingle();
+
+    if (workerResponse == null ||
+        workerResponse['Worker_Type']?.toString().trim().toLowerCase() !=
+            'maid' ||
+        workerResponse['Is_Active'] != true) {
+      return false;
+    }
+
     //datetime without including the time
     final dateString = serviceDate.toIso8601String().split('T').first;
 

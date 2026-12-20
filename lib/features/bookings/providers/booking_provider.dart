@@ -22,3 +22,17 @@ final regularCustomerProvider =  FutureProvider<List<Map<String, dynamic>>>((ref
 final workerProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
   return ref.watch(bookingRepositoryProvider).getWorkers();
 });
+
+// Retrieve assigned driver names for a specific service date
+final driverNamesByDateProvider =
+FutureProvider.family<List<String>, DateTime>((ref, serviceDate) async {
+  final repository = ref.watch(bookingRepositoryProvider);
+
+  return repository.getDriverNamesByDate(serviceDate);
+});
+
+final driverAssignedDatesProvider =
+FutureProvider.family<Set<DateTime>, int>((ref, workerId) async {
+  final repository = ref.watch(bookingRepositoryProvider);
+  return repository.getDriverAssignedDates(workerId);
+});

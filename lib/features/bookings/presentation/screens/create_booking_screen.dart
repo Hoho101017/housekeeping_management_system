@@ -504,14 +504,6 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
                         activeColor: primaryIndigo,
                         controlAffinity: ListTileControlAffinity.leading,
                         title: Text(workerName),
-                        subtitle: Text(
-                          worker['Worker_Type']?.toString() ??
-                              'No type specified',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.grey.shade600,
-                          ),
-                        ),
                         onChanged: (bool? checked) {
                           setState(() {
                             if (checked == true) {
@@ -682,16 +674,17 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
     );
   }
 
-  // Display only available workers in the list.
+  // Display only available Maid workers in the list
   int _workerLoadRequest = 0;
 
   Future<void> loadAvailableWorkers() async {
     final serviceTime = _serviceTimeController.text.trim();
 
-    // Do not query using an invalid or incomplete time range.
+    // Do not query using an invalid or incomplete time range
     if (calculateServiceHours(serviceTime) == null) {
       setState(() {
         availableWorkers = [];
+        selectedWorkers.clear();
         isLoadingWorkers = false;
       });
       return;
@@ -711,6 +704,17 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
       final List<Map<String, dynamic>> filteredWorkers = [];
 
       for (final worker in allWorkers) {
+
+        // Only display active workers with type 'Maid'
+        final workerType = worker['Worker_Type']
+            ?.toString()
+            .trim()
+            .toLowerCase();
+
+        final isActive = worker['Is_Active'] == true;
+
+        if (workerType != 'maid' || !isActive) continue;
+
         final workerId = (worker['Worker_ID'] as num).toInt();
 
         // Check availability for the selected session
