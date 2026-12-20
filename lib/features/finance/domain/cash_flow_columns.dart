@@ -9,7 +9,9 @@ class CashFlowColumns {
   static const paidValue = 'Paid';
 
   static const bookingTable = 'Booking';
+  static const bookingId = 'Booking_ID';
   static const bookingPaymentId = 'Payment_ID';
+  static const serviceDate = 'Service_Date';
   static const servicePrice = 'Service_Price';
 
   // Salaries

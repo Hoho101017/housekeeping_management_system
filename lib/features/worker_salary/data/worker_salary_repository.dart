@@ -13,6 +13,13 @@ class WorkerOption {
   });
 }
 
+class MonthlySalaryInputs {
+  final double? dailyRate;
+  final double? advanceExpenses;
+
+  const MonthlySalaryInputs({this.dailyRate, this.advanceExpenses});
+}
+
 /// One completed job assigned to a worker.
 class JobRecord {
   final int bookingId;
@@ -30,6 +37,67 @@ class WorkerSalaryRepository {
   final SupabaseClient _client;
 
   String _d(DateTime d) => d.toIso8601String().substring(0, 10);
+
+  Future<MonthlySalaryInputs?> getMonthlySalaryInputs(
+    int workerId,
+    int month,
+    int year,
+  ) async {
+    final row = await _client
+        .from('Monthly_Salary')
+        .select('Daily_Rate, Advance_Expenses')
+        .eq('Worker_ID', workerId)
+        .eq('Salary_Month', '$month')
+        .eq('Salary_Year', year)
+        .maybeSingle();
+
+    if (row == null) return null;
+
+    return MonthlySalaryInputs(
+      dailyRate: (row['Daily_Rate'] as num?)?.toDouble(),
+      advanceExpenses: (row['Advance_Expenses'] as num?)?.toDouble(),
+    );
+  }
+
+  Future<void> saveMonthlySalary({
+    required WorkerOption worker,
+    required int month,
+    required int year,
+    required int? totalJobs,
+    required double? grossSalary,
+    required double? totalSalary,
+    required double? hostelFee,
+    required double? advanceExpenses,
+    required double? hourlyRate,
+    required double? dailyRate,
+  }) async {
+    final existing = await _client
+        .from('Monthly_Salary')
+        .select('Monthly_Salary_ID')
+        .eq('Worker_ID', worker.id)
+        .eq('Salary_Month', '$month')
+        .eq('Salary_Year', year)
+        .maybeSingle();
+    final values = {
+      'Monthly_Salary_ID':
+          existing?['Monthly_Salary_ID'] ??
+          '${worker.id}-$year-${month.toString().padLeft(2, '0')}',
+      'Worker_ID': worker.id,
+      'Total_Job': totalJobs,
+      'Total_Salary': totalSalary,
+      'Salary_Month': '$month',
+      'Salary_Year': year,
+      'Gross_Salary': grossSalary,
+      'Hostel_Fee': hostelFee,
+      'Advance_Expenses': advanceExpenses,
+      'Hourly_Rate': hourlyRate,
+      'Daily_Rate': dailyRate,
+    };
+
+    await _client
+        .from('Monthly_Salary')
+        .upsert(values, onConflict: 'Worker_ID,Salary_Year,Salary_Month');
+  }
 
   Future<List<WorkerOption>> getWorkers() async {
     final rows = await _client
@@ -89,8 +157,9 @@ class WorkerSalaryRepository {
 
     final serviceDates = <int, DateTime>{
       for (final row in bookingRows)
-        (row['Booking_ID'] as num).toInt():
-            DateTime.parse(row['Service_Date'] as String),
+        (row['Booking_ID'] as num).toInt(): DateTime.parse(
+          row['Service_Date'] as String,
+        ),
     };
 
     final assignmentRows = await _client
