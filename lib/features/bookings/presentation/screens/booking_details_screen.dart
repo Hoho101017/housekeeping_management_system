@@ -319,7 +319,7 @@ class _BookingDetailsScreenState extends ConsumerState<BookingDetailsScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Checking worker availability...'),
+          content: Text('Checking worker availability, please wait...'),
           duration: Duration(seconds: 2),
         ),
       );
@@ -330,6 +330,17 @@ class _BookingDetailsScreenState extends ConsumerState<BookingDetailsScreen> {
       final List<Map<String, dynamic>> availableWorkers = [];
 
       for (final worker in allWorkers) {
+
+        // Only display active workers with type 'Maid'
+        final workerType = worker['Worker_Type']
+            ?.toString()
+            .trim()
+            .toLowerCase();
+
+        final isActive = worker['Is_Active'] == true;
+
+        if (workerType != 'maid' || !isActive) continue;
+
         final workerId = (worker['Worker_ID'] as num).toInt();
 
         final available = await repository.isWorkerAvailable(
@@ -391,14 +402,6 @@ class _BookingDetailsScreenState extends ConsumerState<BookingDetailsScreen> {
                           activeColor: primaryIndigo,
                           controlAffinity: ListTileControlAffinity.leading,
                           title: Text(workerName),
-                          subtitle: Text(
-                            worker['Worker_Type']?.toString() ??
-                                'No type specified',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.grey.shade600,
-                            ),
-                          ),
                           onChanged: (checked) {
                             setDialogState(() {
                               if (checked == true) {

@@ -55,15 +55,24 @@ class Booking {
     final List<int> workerIds = [];
     final List<String> workerNames = [];
 
+
     void addAssignment(Map<String, dynamic> assignment) {
-      if (assignment['Worker_ID'] != null) {
-        workerIds.add((assignment['Worker_ID'] as num).toInt());
-      }
       final workerData = assignment['Worker'];
-      if (workerData is Map && workerData['Worker_Name'] != null) {
-        workerNames.add(workerData['Worker_Name'].toString());
+
+      // Display only workers whose type is Maid.
+      if (workerData is Map &&
+          workerData['Worker_Type']?.toString().trim().toLowerCase() == 'maid') {
+
+        if (assignment['Worker_ID'] != null) {
+          workerIds.add((assignment['Worker_ID'] as num).toInt());
+        }
+
+        if (workerData['Worker_Name'] != null) {
+          workerNames.add(workerData['Worker_Name'].toString());
+        }
       }
     }
+
 
     if (assignmentData is List) {
       for (final item in assignmentData) {
