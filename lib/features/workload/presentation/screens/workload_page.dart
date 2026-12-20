@@ -104,7 +104,7 @@ class WorkerWorkloadPage extends ConsumerWidget {
                     child: CircularProgressIndicator(color: _primaryIndigo),
                   ),
                 ),
-                error: (_, __) => Padding(
+                error: (_, _) => Padding(
                   padding: const EdgeInsets.only(top: 48),
                   child: WorkerLoadErrorView(
                     message: 'Could not load the workload.',
