@@ -29,6 +29,7 @@ class WorkerSalaryPage extends ConsumerStatefulWidget {
 class _WorkerSalaryPageState extends ConsumerState<WorkerSalaryPage> {
   final _formKey = GlobalKey<FormState>();
   final _dailyRateController = TextEditingController(text: '100');
+  final _advanceExpensesController = TextEditingController();
   int? _workerId;
   int _month = DateTime.now().month;
   int _year = DateTime.now().year;
@@ -36,6 +37,7 @@ class _WorkerSalaryPageState extends ConsumerState<WorkerSalaryPage> {
   @override
   void dispose() {
     _dailyRateController.dispose();
+    _advanceExpensesController.dispose();
     super.dispose();
   }
 
@@ -53,15 +55,58 @@ class _WorkerSalaryPageState extends ConsumerState<WorkerSalaryPage> {
         .read(workerSalaryProvider)
         .workers
         .firstWhere((w) => w.id == _workerId);
-    ref.read(workerSalaryProvider.notifier).calculate(
-      worker,
-      _workerId,
-      _month,
-      _year,
-      dailyRate: worker.type == WorkerType.Driver
-          ? double.parse(_dailyRateController.text.trim())
-          : kDriverDailyRate,
-    );
+    ref
+        .read(workerSalaryProvider.notifier)
+        .calculate(
+          worker,
+          _month,
+          _year,
+          dailyRate: worker.type == WorkerType.Driver
+              ? double.parse(_dailyRateController.text.trim())
+              : kDriverDailyRate,
+          advanceExpenses: worker.type == WorkerType.Maid
+              ? double.tryParse(_advanceExpensesController.text.trim()) ?? 0
+              : 0,
+        );
+  }
+
+  Future<void> _loadSavedPayInputs() async {
+    final workerId = _workerId;
+    if (workerId == null) return;
+
+    final month = _month;
+    final year = _year;
+    final worker = ref
+        .read(workerSalaryProvider)
+        .workers
+        .firstWhere((w) => w.id == workerId);
+
+    try {
+      final inputs = await ref
+          .read(workerSalaryRepositoryProvider)
+          .getMonthlySalaryInputs(workerId, month, year);
+      if (!mounted ||
+          _workerId != workerId ||
+          _month != month ||
+          _year != year) {
+        return;
+      }
+
+      setState(() {
+        if (worker.type == WorkerType.Driver) {
+          _dailyRateController.text = (inputs?.dailyRate ?? kDriverDailyRate)
+              .toStringAsFixed(2);
+        } else {
+          _advanceExpensesController.text =
+              inputs?.advanceExpenses?.toStringAsFixed(2) ?? '';
+        }
+      });
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not load saved salary inputs: $e')),
+      );
+    }
   }
 
   @override
@@ -98,12 +143,21 @@ class _WorkerSalaryPageState extends ConsumerState<WorkerSalaryPage> {
                         ),
                       ),
                   ],
-                  onChanged: (v) => setState(() => _workerId = v),
+                  onChanged: (v) {
+                    setState(() {
+                      _workerId = v;
+                      _dailyRateController.text = kDriverDailyRate
+                          .toStringAsFixed(2);
+                      _advanceExpensesController.clear();
+                    });
+                    _loadSavedPayInputs();
+                  },
                   validator: (v) => v == null ? 'Please select a worker' : null,
                 ),
                 if (state.workers.any(
                   (worker) =>
-                      worker.id == _workerId && worker.type == WorkerType.Driver,
+                      worker.id == _workerId &&
+                      worker.type == WorkerType.Driver,
                 )) ...[
                   const SizedBox(height: 12),
                   TextFormField(
@@ -118,8 +172,36 @@ class _WorkerSalaryPageState extends ConsumerState<WorkerSalaryPage> {
                     ),
                     validator: (value) {
                       final rate = double.tryParse(value?.trim() ?? '');
-                      if (rate == null || rate <= 0) {
+                      if (rate == null || !rate.isFinite || rate <= 0) {
                         return 'Enter a daily rate greater than RM0';
+                      }
+                      return null;
+                    },
+                  ),
+                ],
+                if (state.workers.any(
+                  (worker) =>
+                      worker.id == _workerId && worker.type == WorkerType.Maid,
+                )) ...[
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _advanceExpensesController,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: const InputDecoration(
+                      labelText: 'Advance expenses (RM)',
+                      helperText:
+                          'Leave blank or enter RM0 if there is no advance.',
+                      border: OutlineInputBorder(),
+                      prefixText: 'RM ',
+                    ),
+                    validator: (value) {
+                      final text = value?.trim() ?? '';
+                      if (text.isEmpty) return null;
+                      final advance = double.tryParse(text);
+                      if (advance == null || !advance.isFinite || advance < 0) {
+                        return 'Enter an advance amount of RM0 or more';
                       }
                       return null;
                     },
@@ -136,7 +218,10 @@ class _WorkerSalaryPageState extends ConsumerState<WorkerSalaryPage> {
                     for (var m = 1; m <= 12; m++)
                       DropdownMenuItem(value: m, child: Text(_months[m - 1])),
                   ],
-                  onChanged: (v) => setState(() => _month = v!),
+                  onChanged: (v) {
+                    setState(() => _month = v!);
+                    _loadSavedPayInputs();
+                  },
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<int>(
@@ -149,14 +234,17 @@ class _WorkerSalaryPageState extends ConsumerState<WorkerSalaryPage> {
                     for (final y in years)
                       DropdownMenuItem(value: y, child: Text('$y')),
                   ],
-                  onChanged: (v) => setState(() => _year = v!),
+                  onChanged: (v) {
+                    setState(() => _year = v!);
+                    _loadSavedPayInputs();
+                  },
                 ),
                 const SizedBox(height: 16),
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton(
                     onPressed: state.loading ? null : _confirm,
-                    child: const Text('Confirm'),
+                    child: const Text('Calculate & Save'),
                   ),
                 ),
               ],
@@ -180,8 +268,19 @@ class _WorkerSalaryPageState extends ConsumerState<WorkerSalaryPage> {
       children: [
         DataTable(
           columns: const [
-            DataColumn(label: Text(('Item'), style: TextStyle(fontWeight: FontWeight.bold)),),
-            DataColumn(label: Text(('Value'), style: TextStyle(fontWeight: FontWeight.bold)), numeric: true),
+            DataColumn(
+              label: Text(
+                ('Item'),
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+            DataColumn(
+              label: Text(
+                ('Value'),
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              numeric: true,
+            ),
           ],
           rows: [
             if (r.type == WorkerType.Driver) ...[
@@ -208,6 +307,24 @@ class _WorkerSalaryPageState extends ConsumerState<WorkerSalaryPage> {
                 cells: [
                   const DataCell(Text('Total hours')),
                   DataCell(Text(r.totalHours.toStringAsFixed(1))),
+                ],
+              ),
+              DataRow(
+                cells: [
+                  const DataCell(Text('Gross salary (RM)')),
+                  DataCell(Text(r.grossSalary.toStringAsFixed(2))),
+                ],
+              ),
+              DataRow(
+                cells: [
+                  const DataCell(Text('Hostel fee deduction (RM)')),
+                  DataCell(Text(r.hostelFee.toStringAsFixed(2))),
+                ],
+              ),
+              DataRow(
+                cells: [
+                  const DataCell(Text('Advance expenses deduction (RM)')),
+                  DataCell(Text(r.advanceExpenses.toStringAsFixed(2))),
                 ],
               ),
             ],

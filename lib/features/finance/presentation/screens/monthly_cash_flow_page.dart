@@ -1,4 +1,5 @@
 import 'dart:math';
+
 import 'package:housekeeping_management_system/core/theme/app_theme.dart';
 
 import 'package:fl_chart/fl_chart.dart';
@@ -6,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
+import 'package:housekeeping_management_system/features/worker_salary/providers/worker_salary_provider.dart';
 
 import '../../../bookings/data/booking.dart';
 import '../../data/report_exporter.dart';
@@ -24,9 +26,16 @@ class MonthlyCashFlowPage extends ConsumerWidget {
   static const Color _grey = Color(0xFF757B91);
 
   static const _palette = <Color>[
-    AppColors.primaryIndigo, Color(0xFFFBC02D), Color(0xFF26A69A), Color(0xFFEF5350),
-    Color(0xFF7E57C2), Color(0xFF1565C0), Color(0xFFFF7043), Color(0xFF66BB6A),
-    Color(0xFF8D6E63), Color(0xFF78909C),
+    AppColors.primaryIndigo,
+    Color(0xFFFBC02D),
+    Color(0xFF26A69A),
+    Color(0xFFEF5350),
+    Color(0xFF7E57C2),
+    Color(0xFF1565C0),
+    Color(0xFFFF7043),
+    Color(0xFF66BB6A),
+    Color(0xFF8D6E63),
+    Color(0xFF78909C),
   ];
 
   static String rm(double v) => ReportExporter.rm(v);
@@ -36,16 +45,14 @@ class MonthlyCashFlowPage extends ConsumerWidget {
   // Handles PDF statement export separately from Excel export.
   // Exports the Excel workbook with or without receipt photos.
   Future<void> _exportExcel(
-      BuildContext context,
-      YearData d,
-      DateTime month,
-      bool annual,
-      bool includePhotos,
-      ) async {
+    BuildContext context,
+    YearData d,
+    DateTime month,
+    bool annual,
+    bool includePhotos,
+  ) async {
     // Create a filename based on the selected month or year.
-    final tag = annual
-        ? '${month.year}'
-        : DateFormat('yyyy-MM').format(month);
+    final tag = annual ? '${month.year}' : DateFormat('yyyy-MM').format(month);
 
     try {
       // Generate the Excel workbook.
@@ -58,21 +65,17 @@ class MonthlyCashFlowPage extends ConsumerWidget {
 
       // Share the generated Excel file.
       await ReportExporter.shareBytes(
-        fileName: annual
-            ? 'Annual_Cash_Flow_$tag.xlsx'
-            : 'Cash_Flow_$tag.xlsx',
+        fileName: annual ? 'Annual_Cash_Flow_$tag.xlsx' : 'Cash_Flow_$tag.xlsx',
         bytes: bytes,
         mimeType:
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       );
     } catch (e) {
       // Check that the page is still mounted before using its context.
       if (!context.mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('The Excel file could not be created.'),
-        ),
+        const SnackBar(content: Text('The Excel file could not be created.')),
       );
     }
   }
@@ -105,21 +108,20 @@ class MonthlyCashFlowPage extends ConsumerWidget {
     );
     if (picked != null) ref.read(cashFlowDayProvider.notifier).set(picked);
   }
+
   // Exports the PDF cash flow statement.
   Future<void> _export(
-      BuildContext context,
-      YearData d,
-      DateTime month,
-      bool pdfFile,
-      bool annual,
-      ) async {
+    BuildContext context,
+    YearData d,
+    DateTime month,
+    bool pdfFile,
+    bool annual,
+  ) async {
     // This method handles PDF export only.
     if (!pdfFile) return;
 
     // Generate the filename based on the selected period.
-    final tag = annual
-        ? '${month.year}'
-        : DateFormat('yyyy-MM').format(month);
+    final tag = annual ? '${month.year}' : DateFormat('yyyy-MM').format(month);
 
     try {
       // Generate the PDF statement.
@@ -131,9 +133,7 @@ class MonthlyCashFlowPage extends ConsumerWidget {
 
       // Share the generated PDF.
       await ReportExporter.shareBytes(
-        fileName: annual
-            ? 'Annual_Cash_Flow_$tag.pdf'
-            : 'Cash_Flow_$tag.pdf',
+        fileName: annual ? 'Annual_Cash_Flow_$tag.pdf' : 'Cash_Flow_$tag.pdf',
         bytes: bytes,
         mimeType: 'application/pdf',
       );
@@ -142,11 +142,127 @@ class MonthlyCashFlowPage extends ConsumerWidget {
       if (!context.mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('The PDF file could not be created.'),
-        ),
+        const SnackBar(content: Text('The PDF file could not be created.')),
       );
     }
+  }
+
+  Future<void> _generateSalaryRows(
+    BuildContext context,
+    WidgetRef ref,
+    DateTime month,
+    CashFlowMode mode,
+  ) async {
+    final generation = ref.read(salaryGenerationInProgressProvider.notifier);
+    final messenger = ScaffoldMessenger.of(context);
+    var generatedMonths = 0;
+    final missingAdvances = <String>[];
+    generation.setGenerating(true);
+
+    try {
+      final repository = ref.read(cashFlowRepositoryProvider);
+      if (mode == CashFlowMode.annual) {
+        for (var monthNumber = 1; monthNumber <= 12; monthNumber++) {
+          missingAdvances.addAll(
+            await repository.generateMonthlySalaries(month.year, monthNumber),
+          );
+          generatedMonths++;
+        }
+      } else {
+        missingAdvances.addAll(
+          await repository.generateMonthlySalaries(month.year, month.month),
+        );
+        generatedMonths = 1;
+      }
+
+      if (!context.mounted) return;
+      ref.read(monthlySalaryRevisionProvider.notifier).bump();
+      ref.invalidate(cashFlowYearDataProvider);
+      final warning = _missingAdvanceWarning(missingAdvances);
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            warning.isEmpty
+                ? 'Salary records generated. Refreshing cash flow.'
+                : warning,
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      if (generatedMonths > 0) {
+        ref.read(monthlySalaryRevisionProvider.notifier).bump();
+        ref.invalidate(cashFlowYearDataProvider);
+      }
+      final partialResult = generatedMonths == 0
+          ? ''
+          : '$generatedMonths month(s) updated before the error. ';
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            '$partialResult${_missingAdvanceWarning(missingAdvances)}'
+            'Could not generate salaries: $e',
+          ),
+        ),
+      );
+    } finally {
+      generation.setGenerating(false);
+    }
+  }
+
+  String _missingAdvanceWarning(List<String> missingAdvances) {
+    if (missingAdvances.isEmpty) return '';
+    final names = missingAdvances.take(3).join(', ');
+    final extraCount = missingAdvances.length - 3;
+    final extra = extraCount > 0 ? ' and $extraCount more' : '';
+    return 'Warning: ${missingAdvances.length} missing maid advance '
+        'record(s) were counted as RM0 ($names$extra).';
+  }
+
+  Widget _pendingAdvanceBanner(AsyncValue<List<String>> warnings) {
+    return warnings.when(
+      loading: () => const SizedBox.shrink(),
+      error: (error, _) => Container(
+        width: double.infinity,
+        margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.red.shade50,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Text('Could not check maid advance expenses: $error'),
+      ),
+      data: (missingAdvances) {
+        if (missingAdvances.isEmpty) return const SizedBox.shrink();
+        final names = missingAdvances.take(3).join(', ');
+        final extraCount = missingAdvances.length - 3;
+        final extra = extraCount > 0 ? ' and $extraCount more' : '';
+        return Container(
+          width: double.infinity,
+          margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.amber.shade100,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.warning_amber_rounded, color: Colors.amber.shade900),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Advance expenses are still unconfirmed for '
+                  '${missingAdvances.length} maid salary record(s): '
+                  '$names$extra. They are counted as RM0 until entered or '
+                  'confirmed in Worker Salary.',
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   // ------------------------------------------------------------ build
@@ -155,6 +271,8 @@ class MonthlyCashFlowPage extends ConsumerWidget {
     final month = ref.watch(cashFlowMonthProvider);
     final mode = ref.watch(cashFlowModeProvider);
     final day = ref.watch(cashFlowDayProvider);
+    final advanceWarnings = ref.watch(cashFlowMissingAdvanceWarningsProvider);
+    final generatingSalaries = ref.watch(salaryGenerationInProgressProvider);
     final annual = mode == CashFlowMode.annual;
     final async = ref.watch(cashFlowYearDataProvider);
     final YearData? data = async.when(
@@ -168,28 +286,41 @@ class MonthlyCashFlowPage extends ConsumerWidget {
         title: const Text('Monthly Cash Flow'),
         foregroundColor: Colors.white,
         actions: [
+          if (mode != CashFlowMode.daily)
+            IconButton(
+              tooltip: annual
+                  ? 'Generate salaries for this year'
+                  : 'Generate salaries for this month',
+              onPressed: data == null || generatingSalaries
+                  ? null
+                  : () => _generateSalaryRows(context, ref, month, mode),
+              icon: generatingSalaries
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.calculate_outlined),
+            ),
           IconButton(
             tooltip: 'Download statement (PDF)',
-            onPressed:
-            data == null ? null : () => _export(context, data, month, true, annual),
+            onPressed: data == null
+                ? null
+                : () => _export(context, data, month, true, annual),
             icon: const Icon(Icons.picture_as_pdf_outlined),
           ),
           IconButton(
             tooltip: 'Export records (Excel)',
             onPressed: data == null
                 ? null
-                : () => _showExcelExportOptions(
-              context,
-              data,
-              month,
-              annual,
-            ),
+                : () => _showExcelExportOptions(context, data, month, annual),
             icon: const Icon(Icons.table_chart_outlined),
           ),
         ],
       ),
       body: Column(
         children: [
+          _pendingAdvanceBanner(advanceWarnings),
           _ModeToggle(
             mode: mode,
             onChanged: (m) {
@@ -203,14 +334,14 @@ class MonthlyCashFlowPage extends ConsumerWidget {
           if (mode == CashFlowMode.daily)
             _DayBar(
               day: day,
-              onPrev: () => ref.read(cashFlowDayProvider.notifier).set(
-                DateTime(day.year, day.month, day.day - 1),
-              ),
+              onPrev: () => ref
+                  .read(cashFlowDayProvider.notifier)
+                  .set(DateTime(day.year, day.month, day.day - 1)),
               onNext: _isToday(day)
                   ? null
-                  : () => ref.read(cashFlowDayProvider.notifier).set(
-                DateTime(day.year, day.month, day.day + 1),
-              ),
+                  : () => ref
+                        .read(cashFlowDayProvider.notifier)
+                        .set(DateTime(day.year, day.month, day.day + 1)),
               onPick: () => _pickDay(context, ref),
               onToday: () =>
                   ref.read(cashFlowDayProvider.notifier).set(DateTime.now()),
@@ -219,16 +350,20 @@ class MonthlyCashFlowPage extends ConsumerWidget {
             _PeriodBar(
               month: month,
               annual: annual,
-              onPrev: () => ref.read(cashFlowMonthProvider.notifier).set(
-                annual
-                    ? DateTime(month.year - 1, month.month)
-                    : DateTime(month.year, month.month - 1),
-              ),
-              onNext: () => ref.read(cashFlowMonthProvider.notifier).set(
-                annual
-                    ? DateTime(month.year + 1, month.month)
-                    : DateTime(month.year, month.month + 1),
-              ),
+              onPrev: () => ref
+                  .read(cashFlowMonthProvider.notifier)
+                  .set(
+                    annual
+                        ? DateTime(month.year - 1, month.month)
+                        : DateTime(month.year, month.month - 1),
+                  ),
+              onNext: () => ref
+                  .read(cashFlowMonthProvider.notifier)
+                  .set(
+                    annual
+                        ? DateTime(month.year + 1, month.month)
+                        : DateTime(month.year, month.month + 1),
+                  ),
               onTap: annual ? null : () => _pickMonth(context, ref),
             ),
           Expanded(
@@ -272,20 +407,19 @@ class MonthlyCashFlowPage extends ConsumerWidget {
       ),
     );
   }
+
   // Show the user whether to export Excel with or without receipt photos.
   Future<void> _showExcelExportOptions(
-      BuildContext context,
-      YearData data,
-      DateTime month,
-      bool annual,
-      ) async {
+    BuildContext context,
+    YearData data,
+    DateTime month,
+    bool annual,
+  ) async {
     final includePhotos = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Export Excel'),
-        content: const Text(
-          'Would you like to include receipt photos?',
-        ),
+        content: const Text('Would you like to include receipt photos?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -303,13 +437,7 @@ class MonthlyCashFlowPage extends ConsumerWidget {
     if (includePhotos == null) return;
 
     // Continue with the selected export option.
-    await _exportExcel(
-      context,
-      data,
-      month,
-      annual,
-      includePhotos,
-    );
+    await _exportExcel(context, data, month, annual, includePhotos);
   }
 
   Widget _content(YearData d, DateTime month, CashFlowMode mode, DateTime day) {
@@ -536,19 +664,36 @@ class _PeriodBar extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          IconButton(onPressed: onPrev, icon: const Icon(Icons.chevron_left, color: AppColors.primaryIndigo)),
+          IconButton(
+            onPressed: onPrev,
+            icon: const Icon(
+              Icons.chevron_left,
+              color: AppColors.primaryIndigo,
+            ),
+          ),
           InkWell(
             borderRadius: BorderRadius.circular(8),
             onTap: onTap,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Text(
-                annual ? '${month.year}' : DateFormat('MMMM yyyy').format(month),
-                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                annual
+                    ? '${month.year}'
+                    : DateFormat('MMMM yyyy').format(month),
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ),
-          IconButton(onPressed: onNext, icon: const Icon(Icons.chevron_right, color: AppColors.primaryIndigo)),
+          IconButton(
+            onPressed: onNext,
+            icon: const Icon(
+              Icons.chevron_right,
+              color: AppColors.primaryIndigo,
+            ),
+          ),
         ],
       ),
     );
@@ -563,7 +708,9 @@ class _NetCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final profit = net >= 0;
-    final color = profit ? MonthlyCashFlowPage._green : MonthlyCashFlowPage._red;
+    final color = profit
+        ? MonthlyCashFlowPage._green
+        : MonthlyCashFlowPage._red;
     return Card(
       color: color,
       elevation: 2,
@@ -691,17 +838,29 @@ class _StatementCard extends StatelessWidget {
       child: Column(
         children: [
           _row('Service income (paid bookings)', m.income),
-          _row('Total Income', m.income, bold: true, color: MonthlyCashFlowPage._green),
+          _row(
+            'Total Income',
+            m.income,
+            bold: true,
+            color: MonthlyCashFlowPage._green,
+          ),
           const Divider(height: 20),
           if (lines.isEmpty) _row('No expenses recorded', 0),
           for (final e in lines) _row(e.key, e.value),
-          _row('Total Expenses', m.expenses, bold: true, color: MonthlyCashFlowPage._red),
+          _row(
+            'Total Expenses',
+            m.expenses,
+            bold: true,
+            color: MonthlyCashFlowPage._red,
+          ),
           const Divider(height: 20),
           _row(
             m.net >= 0 ? 'Net Profit' : 'Net Deficit',
             m.net,
             bold: true,
-            color: m.net >= 0 ? MonthlyCashFlowPage._green : MonthlyCashFlowPage._red,
+            color: m.net >= 0
+                ? MonthlyCashFlowPage._green
+                : MonthlyCashFlowPage._red,
           ),
         ],
       ),
@@ -721,71 +880,73 @@ class _PieCard extends StatelessWidget {
       title: 'Where the money went',
       child: total <= 0
           ? const Padding(
-        padding: EdgeInsets.symmetric(vertical: 16),
-        child: Center(
-          child: Text(
-            'No expenses this month.',
-            style: TextStyle(color: MonthlyCashFlowPage._grey),
-          ),
-        ),
-      )
-          : Column(
-        children: [
-          SizedBox(
-            height: 190,
-            child: PieChart(
-              PieChartData(
-                sectionsSpace: 2,
-                centerSpaceRadius: 38,
-                sections: [
-                  for (var i = 0; i < lines.length; i++)
-                    PieChartSectionData(
-                      value: lines[i].value,
-                      color: MonthlyCashFlowPage._palette[
-                      i % MonthlyCashFlowPage._palette.length],
-                      radius: 50,
-                      title: lines[i].value / total >= 0.08
-                          ? '${(lines[i].value / total * 100).round()}%'
-                          : '',
-                      titleStyle: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                      ),
-                    ),
-                ],
+              padding: EdgeInsets.symmetric(vertical: 16),
+              child: Center(
+                child: Text(
+                  'No expenses this month.',
+                  style: TextStyle(color: MonthlyCashFlowPage._grey),
+                ),
               ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 14,
-            runSpacing: 6,
-            children: [
-              for (var i = 0; i < lines.length; i++)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
+            )
+          : Column(
+              children: [
+                SizedBox(
+                  height: 190,
+                  child: PieChart(
+                    PieChartData(
+                      sectionsSpace: 2,
+                      centerSpaceRadius: 38,
+                      sections: [
+                        for (var i = 0; i < lines.length; i++)
+                          PieChartSectionData(
+                            value: lines[i].value,
+                            color:
+                                MonthlyCashFlowPage._palette[i %
+                                    MonthlyCashFlowPage._palette.length],
+                            radius: 50,
+                            title: lines[i].value / total >= 0.08
+                                ? '${(lines[i].value / total * 100).round()}%'
+                                : '',
+                            titleStyle: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 14,
+                  runSpacing: 6,
                   children: [
-                    Container(
-                      width: 10,
-                      height: 10,
-                      decoration: BoxDecoration(
-                        color: MonthlyCashFlowPage._palette[
-                        i % MonthlyCashFlowPage._palette.length],
-                        shape: BoxShape.circle,
+                    for (var i = 0; i < lines.length; i++)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              color:
+                                  MonthlyCashFlowPage._palette[i %
+                                      MonthlyCashFlowPage._palette.length],
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            '${lines[i].key}  ${(lines[i].value / total * 100).toStringAsFixed(1)}%',
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        ],
                       ),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      '${lines[i].key}  ${(lines[i].value / total * 100).toStringAsFixed(1)}%',
-                      style: const TextStyle(fontSize: 12),
-                    ),
                   ],
                 ),
-            ],
-          ),
-        ],
-      ),
+              ],
+            ),
     );
   }
 }
@@ -795,7 +956,20 @@ class _BarCard extends StatelessWidget {
   final YearData d;
   final int selectedMonth;
 
-  static const _letters = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+  static const _letters = [
+    'J',
+    'F',
+    'M',
+    'A',
+    'M',
+    'J',
+    'J',
+    'A',
+    'S',
+    'O',
+    'N',
+    'D',
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -1071,7 +1245,10 @@ class _DayBar extends StatelessWidget {
               IconButton(
                 tooltip: 'Previous day',
                 onPressed: onPrev,
-                icon: const Icon(Icons.chevron_left, color: AppColors.primaryIndigo),
+                icon: const Icon(
+                  Icons.chevron_left,
+                  color: AppColors.primaryIndigo,
+                ),
               ),
               Flexible(
                 child: InkWell(
@@ -1096,7 +1273,10 @@ class _DayBar extends StatelessWidget {
               IconButton(
                 tooltip: 'Next day',
                 onPressed: onNext,
-                icon: const Icon(Icons.chevron_right, color: AppColors.primaryIndigo),
+                icon: const Icon(
+                  Icons.chevron_right,
+                  color: AppColors.primaryIndigo,
+                ),
               ),
             ],
           ),
@@ -1246,11 +1426,11 @@ class _DayCard extends StatelessWidget {
                 // Open Payment Details or Expense Details depending on the entry type.
                 onTap: l.isIncome
                     ? (l.paymentId == null
-                    ? null
-                    : () => _showPaymentDetails(context, l.paymentId!))
+                          ? null
+                          : () => _showPaymentDetails(context, l.paymentId!))
                     : (l.expense == null
-                    ? null
-                    : () => _showExpenseDetails(context, l.expense!)),
+                          ? null
+                          : () => _showExpenseDetails(context, l.expense!)),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 5),
                   child: Row(
@@ -1272,7 +1452,9 @@ class _DayCard extends StatelessWidget {
                           children: [
                             Text(
                               l.label,
-                              style: const TextStyle(fontWeight: FontWeight.w600),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                             if (l.sub != null)
                               Text(
@@ -1321,14 +1503,14 @@ class _MonthTableCard extends StatelessWidget {
   static final _n = NumberFormat('#,##0');
 
   Widget _row(
-      String a,
-      String b,
-      String c,
-      String e, {
-        bool bold = false,
-        Color? netColor,
-        Color? dim,
-      }) {
+    String a,
+    String b,
+    String c,
+    String e, {
+    bool bold = false,
+    Color? netColor,
+    Color? dim,
+  }) {
     TextStyle st([Color? color]) => TextStyle(
       fontSize: 12,
       fontWeight: bold ? FontWeight.bold : FontWeight.normal,
@@ -1394,6 +1576,7 @@ class _MonthTableCard extends StatelessWidget {
     );
   }
 }
+
 // Opens the Payment Details bottom sheet.
 void _showPaymentDetails(BuildContext context, int paymentId) {
   showModalBottomSheet<void>(
@@ -1401,13 +1584,12 @@ void _showPaymentDetails(BuildContext context, int paymentId) {
     isScrollControlled: true,
     backgroundColor: Colors.white,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(
-        top: Radius.circular(24),
-      ),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
     builder: (_) => _PaymentDetailsSheet(paymentId: paymentId),
   );
 }
+
 // ---------------------------------------------------------------------------
 // Tap a payment in the Daily list -> its details (read straight from the
 // Booking table; Customer and Payment come with it through the foreign keys).
@@ -1419,9 +1601,7 @@ void _showExpenseDetails(BuildContext context, ExpenseRow expense) {
     isScrollControlled: true,
     backgroundColor: Colors.white,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(
-        top: Radius.circular(24),
-      ),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
     builder: (_) => _ExpenseDetailsSheet(expense: expense),
   );
@@ -1437,8 +1617,9 @@ class _ExpenseDetailsSheet extends StatelessWidget {
 
   // Reusable row for displaying expense information.
   Widget _row(String label, String? value) {
-    final displayValue =
-    value == null || value.trim().isEmpty ? '-' : value.trim();
+    final displayValue = value == null || value.trim().isEmpty
+        ? '-'
+        : value.trim();
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -1449,9 +1630,7 @@ class _ExpenseDetailsSheet extends StatelessWidget {
             width: 125,
             child: Text(
               label,
-              style: const TextStyle(
-                color: MonthlyCashFlowPage._grey,
-              ),
+              style: const TextStyle(color: MonthlyCashFlowPage._grey),
             ),
           ),
           Expanded(
@@ -1487,10 +1666,7 @@ class _ExpenseDetailsSheet extends StatelessWidget {
                 const Expanded(
                   child: Text(
                     'Expense Details',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                 ),
                 IconButton(
@@ -1514,19 +1690,14 @@ class _ExpenseDetailsSheet extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               expense.typeLabel,
-              style: const TextStyle(
-                color: MonthlyCashFlowPage._grey,
-              ),
+              style: const TextStyle(color: MonthlyCashFlowPage._grey),
             ),
 
             const Divider(height: 28),
 
             // Expense information.
             _row('Expense ID', '#${expense.id}'),
-            _row(
-              'Date',
-              DateFormat('d MMMM yyyy').format(expense.date),
-            ),
+            _row('Date', DateFormat('d MMMM yyyy').format(expense.date)),
             _row('Expense Type', expense.typeLabel),
             _row('Entry Method', expense.entryMethod),
             _row('Receipt Number', expense.receiptNumber),
@@ -1537,19 +1708,14 @@ class _ExpenseDetailsSheet extends StatelessWidget {
             // Receipt image preview.
             const Text(
               'Receipt Image',
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
 
             if (receiptImage == null || receiptImage.isEmpty)
               const Text(
                 'No receipt image available.',
-                style: TextStyle(
-                  color: MonthlyCashFlowPage._grey,
-                ),
+                style: TextStyle(color: MonthlyCashFlowPage._grey),
               )
             else if (receiptImage.startsWith('http://') ||
                 receiptImage.startsWith('https://'))
@@ -1559,17 +1725,14 @@ class _ExpenseDetailsSheet extends StatelessWidget {
                   receiptImage,
                   width: double.infinity,
                   fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => const Text(
-                    'Unable to load receipt image.',
-                  ),
+                  errorBuilder: (_, __, ___) =>
+                      const Text('Unable to load receipt image.'),
                 ),
               )
             else
               const Text(
                 'Ms Voon, please note that all images will be deleted every two years. Therefore, kindly download the annual Excel file and save all associated images for long-term storage.',
-                style: TextStyle(
-                  color: MonthlyCashFlowPage._grey,
-                ),
+                style: TextStyle(color: MonthlyCashFlowPage._grey),
               ),
           ],
         ),
@@ -1663,7 +1826,9 @@ class _PaymentDetailsSheetState extends State<_PaymentDetailsSheet> {
     final method = pay['Payment_Method']?.toString();
     final payDate = DateTime.tryParse('${pay['Payment_Date']}');
     final paid = status == 'Paid';
-    final statusColor = paid ? MonthlyCashFlowPage._green : Colors.orange.shade800;
+    final statusColor = paid
+        ? MonthlyCashFlowPage._green
+        : Colors.orange.shade800;
 
     final customers = bookings
         .map((b) => b.customerName)
@@ -1680,8 +1845,10 @@ class _PaymentDetailsSheetState extends State<_PaymentDetailsSheet> {
         children: [
           Row(
             children: [
-              const Icon(Icons.receipt_long_rounded,
-                  color: AppColors.primaryIndigo),
+              const Icon(
+                Icons.receipt_long_rounded,
+                color: AppColors.primaryIndigo,
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -1693,8 +1860,10 @@ class _PaymentDetailsSheetState extends State<_PaymentDetailsSheet> {
                 ),
               ),
               Container(
-                padding:
-                const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: statusColor.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(20),
@@ -1716,8 +1885,10 @@ class _PaymentDetailsSheetState extends State<_PaymentDetailsSheet> {
             'Payment date',
             payDate == null ? '-' : DateFormat('d MMMM yyyy').format(payDate),
           ),
-          _row('Payment method',
-              (method == null || method.trim().isEmpty) ? '-' : method.trim()),
+          _row(
+            'Payment method',
+            (method == null || method.trim().isEmpty) ? '-' : method.trim(),
+          ),
           _row('Total', 'RM ${_money.format(total)}', bold: true),
           const SizedBox(height: 14),
           Text(
@@ -1764,10 +1935,12 @@ class _PaymentDetailsSheetState extends State<_PaymentDetailsSheet> {
             ],
           ),
           const SizedBox(height: 6),
-          _line(Icons.person_outline,
-              b.customerPhone.isEmpty
-                  ? b.customerName
-                  : '${b.customerName} · ${b.customerPhone}'),
+          _line(
+            Icons.person_outline,
+            b.customerPhone.isEmpty
+                ? b.customerName
+                : '${b.customerName} · ${b.customerPhone}',
+          ),
           _line(Icons.event_outlined, time.isEmpty ? date : '$date · $time'),
           if (b.serviceAddress.isNotEmpty)
             _line(Icons.location_on_outlined, b.serviceAddress),
@@ -1819,6 +1992,4 @@ class _PaymentDetailsSheetState extends State<_PaymentDetailsSheet> {
     final m = RegExp(r'^(\d{1,2}):(\d{2})').firstMatch(t.trim());
     return m == null ? t.trim() : '${m.group(1)}:${m.group(2)}';
   }
-
 }
-

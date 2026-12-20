@@ -1,3 +1,4 @@
+import 'package:housekeeping_management_system/features/worker_salary/providers/worker_salary_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -5,7 +6,7 @@ import '../../data/cash_flow_repository.dart';
 import '../../domain/cash_flow.dart';
 
 final cashFlowRepositoryProvider = Provider<CashFlowRepository>(
-      (ref) => CashFlowRepository(Supabase.instance.client),
+  (ref) => CashFlowRepository(Supabase.instance.client),
 );
 
 /// The month shown on the Monthly Cash Flow page (first day of the month).
@@ -19,8 +20,9 @@ class CashFlowMonthNotifier extends Notifier<DateTime> {
   void set(DateTime d) => state = DateTime(d.year, d.month);
 }
 
-final cashFlowMonthProvider =
-NotifierProvider<CashFlowMonthNotifier, DateTime>(CashFlowMonthNotifier.new);
+final cashFlowMonthProvider = NotifierProvider<CashFlowMonthNotifier, DateTime>(
+  CashFlowMonthNotifier.new,
+);
 
 /// Data for the whole selected YEAR. Switching months inside the same year
 /// does not reload; crossing into another year does. autoDispose = it is
@@ -29,6 +31,34 @@ final cashFlowYearDataProvider = FutureProvider.autoDispose<YearData>((ref) {
   final year = ref.watch(cashFlowMonthProvider.select((d) => d.year));
   return ref.watch(cashFlowRepositoryProvider).fetchYear(year);
 });
+
+final cashFlowMissingAdvanceWarningsProvider =
+    FutureProvider.autoDispose<List<String>>((ref) async {
+      final month = ref.watch(cashFlowMonthProvider);
+      final mode = ref.watch(cashFlowModeProvider);
+      ref.watch(monthlySalaryRevisionProvider);
+      final repository = ref.watch(cashFlowRepositoryProvider);
+      final months = mode == CashFlowMode.annual
+          ? List.generate(12, (index) => index + 1)
+          : [month.month];
+      final results = await Future.wait([
+        for (final monthNumber in months)
+          repository.getMissingMaidAdvanceWarnings(month.year, monthNumber),
+      ]);
+      return results.expand((warnings) => warnings).toList();
+    });
+
+class SalaryGenerationNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void setGenerating(bool value) => state = value;
+}
+
+final salaryGenerationInProgressProvider =
+    NotifierProvider<SalaryGenerationNotifier, bool>(
+      SalaryGenerationNotifier.new,
+    );
 
 enum CashFlowMode { daily, monthly, annual }
 
@@ -41,7 +71,9 @@ class CashFlowModeNotifier extends Notifier<CashFlowMode> {
 }
 
 final cashFlowModeProvider =
-NotifierProvider<CashFlowModeNotifier, CashFlowMode>(CashFlowModeNotifier.new);
+    NotifierProvider<CashFlowModeNotifier, CashFlowMode>(
+      CashFlowModeNotifier.new,
+    );
 
 /// THIS calendar month's net profit (income - expenses), for the Home banner.
 /// Independent of the month selected on the Cash Flow page.
@@ -66,5 +98,6 @@ class CashFlowDayNotifier extends Notifier<DateTime> {
   }
 }
 
-final cashFlowDayProvider =
-NotifierProvider<CashFlowDayNotifier, DateTime>(CashFlowDayNotifier.new);
+final cashFlowDayProvider = NotifierProvider<CashFlowDayNotifier, DateTime>(
+  CashFlowDayNotifier.new,
+);
