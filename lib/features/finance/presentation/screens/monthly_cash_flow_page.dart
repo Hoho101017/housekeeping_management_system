@@ -289,8 +289,8 @@ class MonthlyCashFlowPage extends ConsumerWidget {
           if (mode != CashFlowMode.daily)
             IconButton(
               tooltip: annual
-                  ? 'Generate salaries for this year'
-                  : 'Generate salaries for this month',
+                  ? 'Refresh salary calculation for this year'
+                  : 'Refresh salary calculation for this month',
               onPressed: data == null || generatingSalaries
                   ? null
                   : () => _generateSalaryRows(context, ref, month, mode),
@@ -300,7 +300,7 @@ class MonthlyCashFlowPage extends ConsumerWidget {
                       height: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Icon(Icons.calculate_outlined),
+                  : const Icon(Icons.refresh),
             ),
           IconButton(
             tooltip: 'Download statement (PDF)',
