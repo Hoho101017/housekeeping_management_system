@@ -21,7 +21,6 @@ class WorkloadControls {
   });
 
   final WorkloadPeriod period;
-
   final DateTime date;
   final WorkloadSortKey sortKey;
 
@@ -94,12 +93,32 @@ final workloadRangeProvider = Provider<DateRange>((ref) {
   return rangeFor(controls.period, controls.date);
 });
 
+final workloadRowsForProvider = FutureProvider.autoDispose
+    .family<List<WorkerWorkload>, DateRange>((ref, range) {
+      return ref.watch(workloadRepositoryProvider).workload(range);
+    });
+
 // Rows from the database for the current range (unsorted).
-final workloadRowsProvider = FutureProvider.autoDispose<List<WorkerWorkload>>((
+final workloadRowsProvider = FutureProvider.autoDispose<List<WorkerWorkload>>(
+  (ref) => ref.watch(
+    workloadRowsForProvider(ref.watch(workloadRangeProvider)).future,
+  ),
+);
+
+// View period (Day/Week/Month)
+final workloadWeekRangeProvider = Provider.autoDispose<DateRange>((ref) {
+  final date = ref.watch(workloadControlsProvider.select((c) => c.date));
+  return rangeFor(WorkloadPeriod.week, date);
+});
+
+/* hours per worker (completed + scheduled) for that whole week,
+   keyed by worker id. The screen flags workers who reach the weekly limit*/
+final weeklyHoursProvider = FutureProvider.autoDispose<Map<int, double>>((
   ref,
-) {
-  final range = ref.watch(workloadRangeProvider);
-  return ref.watch(workloadRepositoryProvider).workload(range);
+) async {
+  final week = ref.watch(workloadWeekRangeProvider);
+  final rows = await ref.watch(workloadRowsForProvider(week).future);
+  return {for (final row in rows) row.workerId: row.totalHours};
 });
 
 final visibleWorkloadProvider =
