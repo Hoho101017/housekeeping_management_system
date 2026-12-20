@@ -7,7 +7,7 @@ import '../../providers/customer_provider.dart';
 
 // Used for auto scheduling purpose
 import '../../../bookings/providers/booking_provider.dart';
-import '../../..//bookings/services/auto_scheduling_service.dart';
+import '../../../bookings/services/auto_scheduling_service.dart';
 
 // Theme Colour used
 const Color _primaryIndigo = AppColors.primaryIndigo;
@@ -420,40 +420,35 @@ class _CustomerProfileDetailsPageState
         '${result.bookingCount} bookings created. ',
       );
 
-      // Handle customer booking overlap conflict
-    } on AutoScheduleConflictException catch (e) {
-      _showAutoScheduleConflictDialog(e);
-
-      // Handle full booking issue
-    } on AutoScheduleCapacityException catch (e) {
+      // Handle worker availability issue
+    } on AutoScheduleWorkerAvailabilityException catch (e) {
       if (!mounted) return;
 
-      final messages = e.conflicts
-          .map((conflict) {
-            final date =
-                '${conflict.date.day.toString().padLeft(2, '0')}/'
-                '${conflict.date.month.toString().padLeft(2, '0')}/'
-                '${conflict.date.year}';
+      setState(() {
+        _isScheduleProcessing = false;
+      });
 
-            // Max total bookings for one session is 6
-            return '$date - ${conflict.session} session '
-                '(${conflict.existingBookingCount}/6 bookings)';
-          })
-          .join('\n');
+      final messages = e.unavailableDates.map((date) {
+        return '${date.day.toString().padLeft(2, '0')}/'
+            '${date.month.toString().padLeft(2, '0')}/'
+            '${date.year}';
+      }).join('\n');
 
       await showDialog(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Session Fully Booked'),
+          title: const Text('No Available Workers'),
           content: Text(
             'Auto scheduling cannot be activated because '
-            'the following sessions have reached their maximum capacity:\n\n'
-            '$messages',
+                'no active workers are available for the following dates '
+                'during ${e.requestedServiceTime}:\n\n'
+                '$messages\n\n'
+                'Please review the worker assignments before trying again.',
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('OK'), // Return
+              child: const Text('OK'),
             ),
           ],
         ),

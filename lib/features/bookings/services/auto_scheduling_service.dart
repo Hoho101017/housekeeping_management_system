@@ -1,7 +1,9 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../data/booking_repository.dart';
 
 class AutoSchedulingService {
   final SupabaseClient _supabase = Supabase.instance.client;
+  final BookingRepository _bookingRepository = BookingRepository();
 
   // Get the selected regular customer's details
   // customer ID obtained from previous page
@@ -23,7 +25,7 @@ class AutoSchedulingService {
           )
         ''')
         .eq('Customer_ID', customerId)
-        .maybeSingle();  //return at most one matching record from database
+        .maybeSingle(); //return at most one matching record from database
 
     if (response == null) {
       throw Exception('Regular customer information not found.');
@@ -31,7 +33,6 @@ class AutoSchedulingService {
 
     return Map<String, dynamic>.from(response);
   }
-
 
   // Check active status of auto schedule function
   Future<String?> getActiveScheduleId(int customerId) async {
@@ -42,7 +43,7 @@ class AutoSchedulingService {
         .select('Auto_Schedule_ID')
         .eq('Customer_ID', customerId)
 
-         //Auto schedule is active if its id is not null
+    //Auto schedule is active if its id is not null
         .not('Auto_Schedule_ID', 'is', null)
         .gte('Service_Date', today)
         .order('Service_Date', ascending: true)
@@ -129,14 +130,18 @@ class AutoSchedulingService {
       throw AutoScheduleConflictException(conflicts);
     }
 
-    // Check whether the daily session capacity has been reached
-    final capacityConflicts = await _findCapacityConflicts(
+    // Check whether at least one active worker is available
+    // for every generated booking date
+    final unavailableDates = await _findWorkerAvailabilityConflicts(
       bookingDates: bookingDates,
       preferredTime: preferredTime,
     );
 
-    if (capacityConflicts.isNotEmpty) {
-      throw AutoScheduleCapacityException(capacityConflicts);
+    if (unavailableDates.isNotEmpty) {
+      throw AutoScheduleWorkerAvailabilityException(
+        unavailableDates,
+        preferredTime,
+      );
     }
 
     // Generate one ID for this activation.
@@ -220,7 +225,6 @@ class AutoSchedulingService {
     }
   }
 
-
   // Generate booking dates based on regular customer's preferred day
   List<DateTime> generateBookingDates({
     required DateTime startDate,
@@ -230,7 +234,7 @@ class AutoSchedulingService {
     final weekday = _getWeekdayNumber(preferredDay);
 
     if (weekday == null) {
-      throw Exception('Invalid preferred day: $preferredDay',);
+      throw Exception('Invalid preferred day: $preferredDay');
     }
 
     final firstDate = _nextPreferredDay(
@@ -244,8 +248,7 @@ class AutoSchedulingService {
     final dates = <DateTime>[];
 
     switch (frequency) {
-
-      // After 7 days
+    // After 7 days
       case 'Weekly':
         var date = firstDate;
 
@@ -255,7 +258,7 @@ class AutoSchedulingService {
         }
         break;
 
-      // After 14 days
+    // After 14 days
       case 'Every 2 Weeks':
         var date = firstDate;
 
@@ -265,7 +268,7 @@ class AutoSchedulingService {
         }
         break;
 
-      // once every month
+    // once every month
       case 'Monthly':
         dates.addAll(
           _generateMonthlyDates(
@@ -277,7 +280,7 @@ class AutoSchedulingService {
         );
         break;
 
-      // After 2 months
+    // After 2 months
       case 'Every 2 Months':
         dates.addAll(
           _generateMonthlyDates(
@@ -345,10 +348,10 @@ class AutoSchedulingService {
   DateTime? _getNthWeekday(
       int year,
       int month,
-      int weekday,  //preferred day of the customer
+      int weekday, //preferred day of the customer
       int ordinal,
       ) {
-    final firstDay = DateTime(year, month, 1);  //1 is first day of the month
+    final firstDay = DateTime(year, month, 1); //1 is first day of the month
 
     /*This calculates how many days we need to move forward from the first day
     of the month to reach the first occurrence of the required weekday.*/
@@ -384,8 +387,8 @@ class AutoSchedulingService {
       'Booking_ID, Service_Date, Service_Time',
     )
         .eq('Customer_ID', customerId)
-        .gte('Service_Date', startDate)  //greater or equal to
-        .lte('Service_Date', endDate);   //less than or equal to
+        .gte('Service_Date', startDate) //greater or equal to
+        .lte('Service_Date', endDate); //less than or equal to
 
     final existingBookings = response
         .map((item) => Map<String, dynamic>.from(item))
@@ -429,110 +432,54 @@ class AutoSchedulingService {
     return conflicts;
   }
 
-  // Check daily booking capacity for morning and afternoon sessions
-  // Max 6 for each session
-  Future<List<AutoScheduleCapacityConflict>> _findCapacityConflicts({
+  // Check whether at least one active worker is available
+  // for every generated booking date
+  Future<List<DateTime>> _findWorkerAvailabilityConflicts({
     required List<DateTime> bookingDates,
     required String preferredTime,
   }) async {
-    final conflicts = <AutoScheduleCapacityConflict>[];
+    final unavailableDates = <DateTime>[];
 
-    if (bookingDates.isEmpty) {
-      return conflicts;
+    // Retrieve workers for assignment
+    final allWorkers = await _bookingRepository.getWorkers();
+
+    // Only active workers can be assigned to bookings
+    final activeWorkers = allWorkers.where((worker) {
+      return worker['Is_Active'] == true;
+    }).toList();
+
+    // No active workers means no worker is available
+    if (activeWorkers.isEmpty) {
+      return List<DateTime>.from(bookingDates);
     }
 
-    // Determine which session the new booking belongs to
-    final requestedRange = _parseServiceTime(preferredTime);
-
-    //Morning session range: 7am-1pm
-    const morningStart = 7 * 60;
-    const morningEnd = 13 * 60;
-
-    //Afternoon session range: 1pm-7pm
-    const afternoonStart = 13 * 60;
-    const afternoonEnd = 19 * 60;
-
-    String requestedSession;
-
-    if (requestedRange.start >= morningStart &&
-        requestedRange.end <= morningEnd) {
-      requestedSession = 'Morning';
-    } else if (requestedRange.start >= afternoonStart &&
-        requestedRange.end <= afternoonEnd) {
-      requestedSession = 'Afternoon';
-    } else {
-      throw Exception(
-        'Invalid service time. Bookings must fit entirely within '
-            'the morning session (07:00-13:00) or afternoon session '
-            '(13:00-19:00).',
-      );
-    }
-
-    // Retrieve all existing bookings within the generated date range
-    // Do not filter by Customer_ID because capacity is shared by all customers
-    final startDate = _formatDate(bookingDates.first);
-    final endDate = _formatDate(bookingDates.last);
-
-    final response = await _supabase
-        .from('Booking')
-        .select('Booking_ID, Service_Date, Service_Time')
-        .gte('Service_Date', startDate)
-        .lte('Service_Date', endDate);
-
-    final existingBookings = response
-        .map((item) => Map<String, dynamic>.from(item))
-        .toList();
-
-    // Check capacity separately for every generated booking date
+    // Check worker availability for every generated booking date
     for (final date in bookingDates) {
-      final dateString = _formatDate(date);
+      var hasAvailableWorker = false;
 
-      var existingCount = 0;
+      for (final worker in activeWorkers) {
+        final workerId = (worker['Worker_ID'] as num).toInt();
 
-      for (final booking in existingBookings) {
-        if (booking['Service_Date'].toString() != dateString) {
-          continue;
-        }
+        final available = await _bookingRepository.isWorkerAvailable(
+          workerId: workerId,
+          serviceDate: date,
+          serviceTime: preferredTime,
+        );
 
-        final existingTime =
-            booking['Service_Time']?.toString() ?? '';
-
-        if (!_isValidServiceTime(existingTime)) {
-          continue;
-        }
-
-        final existingRange = _parseServiceTime(existingTime);
-
-        // Count total number of bookings according to their starting time
-        final isMorning =
-            existingRange.start >= morningStart && existingRange.start < morningEnd;
-
-        final isAfternoon =
-            existingRange.start >= afternoonStart && existingRange.start < afternoonEnd;
-
-        if (requestedSession == 'Morning' && isMorning) {
-          existingCount++;
-        } else if (requestedSession == 'Afternoon' && isAfternoon) {
-          existingCount++;
+        if (available) {
+          hasAvailableWorker = true;
+          break;
         }
       }
 
-      // Max 6 bookings for each session per day
-      if (existingCount >= 6) {
-        conflicts.add(
-          AutoScheduleCapacityConflict(
-            date: date,
-            session: requestedSession,
-            existingBookingCount: existingCount,
-            requestedServiceTime: preferredTime,
-          ),
-        );
+      // Record the date if no active worker is available
+      if (!hasAvailableWorker) {
+        unavailableDates.add(date);
       }
     }
 
-    return conflicts;
+    return unavailableDates;
   }
-
 
   // Deactivate auto scheduling
   Future<int> deactivateSchedule(
@@ -692,7 +639,8 @@ class AutoSchedulingService {
       date.day,
     );
 
-    final difference = (preferredWeekday - currentDate.weekday + 7) % 7;
+    final difference =
+        (preferredWeekday - currentDate.weekday + 7) % 7;
 
     return currentDate.add(
       Duration(days: difference),
@@ -744,7 +692,6 @@ class AutoSchedulingService {
       return false;
     }
   }
-
 
   // Convert service time into start and end minutes.
   ({int start, int end}) _parseServiceTime(String value) {
@@ -834,33 +781,31 @@ class AutoScheduleConflictException implements Exception {
 
   @override
   String toString() {
-    return 'Auto scheduling has ''${conflicts.length} booking conflict(s).';
+    return 'Auto scheduling has ${conflicts.length} booking conflict(s).';
   }
 }
 
-class AutoScheduleCapacityConflict {
-  final DateTime date;
-  final String session;
-  final int existingBookingCount;
+class AutoScheduleWorkerAvailabilityException implements Exception {
+  final List<DateTime> unavailableDates;
   final String requestedServiceTime;
 
-  AutoScheduleCapacityConflict({
-    required this.date,
-    required this.session,
-    required this.existingBookingCount,
-    required this.requestedServiceTime,
-  });
-}
-
-class AutoScheduleCapacityException implements Exception {
-  final List<AutoScheduleCapacityConflict> conflicts;
-
-  AutoScheduleCapacityException(this.conflicts);
+  AutoScheduleWorkerAvailabilityException(
+      this.unavailableDates,
+      this.requestedServiceTime,
+      );
 
   @override
   String toString() {
-    return 'Daily booking capacity has been reached for '
-        '${conflicts.length} session(s).';
+    final dates = unavailableDates
+        .map(
+          (date) =>
+      '${date.day.toString().padLeft(2, '0')}/'
+          '${date.month.toString().padLeft(2, '0')}/'
+          '${date.year}',
+    )
+        .join(', ');
+
+    return 'No available workers for the requested service time '
+        '($requestedServiceTime) on: $dates.';
   }
 }
-
