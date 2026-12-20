@@ -61,7 +61,7 @@ class _BookingTimetableScreenState
         elevation: 0,
         title: const Text(
           'Booking Schedule',
-          style: TextStyle(fontWeight: FontWeight.bold),
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
         actions: [
           //button for auto scheduling regular booking feature

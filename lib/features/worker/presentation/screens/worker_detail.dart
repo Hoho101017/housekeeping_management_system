@@ -342,7 +342,7 @@ class _WorkerProfileDetailsPageState
         elevation: 0,
         title: Text(
           _editing ? 'Edit Worker' : 'Worker Details',
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
       ),
       body: SafeArea(

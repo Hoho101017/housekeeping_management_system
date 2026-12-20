@@ -187,7 +187,7 @@ class _PaymentTrackingPageState extends ConsumerState<PaymentTrackingPage> {
     final state = ref.watch(paymentProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Payment Tracking')),
+      appBar: AppBar(title: const Text('Payment Tracking',style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),)),
       body: Column(
         children: [
           Padding(

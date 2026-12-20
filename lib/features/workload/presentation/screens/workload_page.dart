@@ -19,6 +19,7 @@ const Color _greyText = Color(0xFF757B91);
 const Color _alertText = Color(0xFFB3261E);
 const Color _alertBackground = Color(0xFFFDECEA);
 
+
 /* Worker Workload: how many hours each worker has completed and has 
    scheduled in the chosen day, week or month*/
 class WorkerWorkloadPage extends ConsumerWidget {
@@ -49,7 +50,7 @@ class WorkerWorkloadPage extends ConsumerWidget {
     return Scaffold(
       backgroundColor: _background,
       appBar: AppBar(
-        backgroundColor: _primaryIndigo,
+        // Inherit the global AppBarTheme, just like Booking Schedule.
         foregroundColor: Colors.white,
         elevation: 0,
         title: const Text(
@@ -185,8 +186,11 @@ class _PeriodCard extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 8),
+      // Date navigation row with Today button.
+          // Date navigation row.
           Row(
             children: [
+              // Previous button.
               IconButton(
                 tooltip: 'Previous ${controls.period.label.toLowerCase()}',
                 icon: const Icon(
@@ -195,6 +199,8 @@ class _PeriodCard extends ConsumerWidget {
                 ),
                 onPressed: () => notifier.shift(-1),
               ),
+
+              // Selected date.
               Expanded(
                 child: InkWell(
                   borderRadius: BorderRadius.circular(12),
@@ -226,6 +232,8 @@ class _PeriodCard extends ConsumerWidget {
                   ),
                 ),
               ),
+
+              // Next button.
               IconButton(
                 tooltip: 'Next ${controls.period.label.toLowerCase()}',
                 icon: const Icon(
@@ -236,22 +244,33 @@ class _PeriodCard extends ConsumerWidget {
               ),
             ],
           ),
+
+          const SizedBox(height: 4),
+
+          // Today button: occupy the full width and align to the center.
           if (!showingToday)
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                style: TextButton.styleFrom(foregroundColor: _primaryIndigo),
-                onPressed: notifier.today,
-                icon: const Icon(Icons.today_rounded, size: 18),
-                label: const Text('Today'),
+            SizedBox(
+              width: double.infinity,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  TextButton.icon(
+                    style: TextButton.styleFrom(
+                      foregroundColor: _primaryIndigo,
+                    ),
+                    onPressed: notifier.today,
+                    icon: const Icon(Icons.today_rounded, size: 18),
+                    label: const Text('Today'),
+                  ),
+                ],
               ),
             ),
         ],
       ),
-    );
+    );      // Close _WhiteCard
+
   }
 }
-
 // sort and filter card
 
 class _SortFilterCard extends ConsumerWidget {

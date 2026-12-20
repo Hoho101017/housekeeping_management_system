@@ -34,11 +34,19 @@ class ReportExporter {
   }
 
   // ------------------------------------------------------------ PDF
+  // Generate a daily, monthly or annual cash flow statement.
   static Future<Uint8List> buildStatementPdf(
       YearData d,
       int month, {
         bool annual = false,
+        DateTime? day,
       }) async {
+    // If a specific day is provided, generate the Daily PDF.
+    if (day != null) {
+      return _buildDailyStatementPdf(d, day);
+    }
+
+    // Keep the existing Monthly and Annual calculations unchanged.
     final m = annual ? d.yearTotals : d.months[month - 1];
     final isProfit = m.net >= 0;
     final doc = pw.Document();
@@ -163,7 +171,185 @@ class ReportExporter {
     );
     return doc.save();
   }
+  // ------------------------------------------------------------
+// DAILY PDF
+// Generates a statement containing transactions from ONE selected day.
+  static Future<Uint8List> _buildDailyStatementPdf(
+      YearData d,
+      DateTime selectedDay,
+      ) async {
+    // Compare calendar dates without considering the time component.
+    bool isSameDay(DateTime a, DateTime b) {
+      return a.year == b.year &&
+          a.month == b.month &&
+          a.day == b.day;
+    }
 
+    // Retrieve only income records from the selected day.
+    final dailyIncome = d.income
+        .where((r) => isSameDay(r.date, selectedDay))
+        .toList();
+
+    // Retrieve only business expenses from the selected day.
+    final dailyExpenses = d.expenses
+        .where((r) => isSameDay(r.date, selectedDay))
+        .toList();
+
+    // Calculate the selected day's financial totals.
+    final totalIncome = dailyIncome.fold<double>(
+      0,
+          (sum, r) => sum + r.amount,
+    );
+
+    final totalExpenses = dailyExpenses.fold<double>(
+      0,
+          (sum, r) => sum + r.amount,
+    );
+
+    final net = totalIncome - totalExpenses;
+    final isProfit = net >= 0;
+
+    final doc = pw.Document();
+
+    // Reusable PDF row for displaying labels and amounts.
+    pw.Widget line(
+        String label,
+        String value, {
+          bool bold = false,
+        }) {
+      return pw.Padding(
+        padding: const pw.EdgeInsets.symmetric(vertical: 4),
+        child: pw.Row(
+          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+          children: [
+            pw.Expanded(
+              child: pw.Text(
+                label,
+                style: pw.TextStyle(
+                  fontWeight: bold
+                      ? pw.FontWeight.bold
+                      : pw.FontWeight.normal,
+                ),
+              ),
+            ),
+            pw.Text(
+              value,
+              style: pw.TextStyle(
+                fontWeight: bold
+                    ? pw.FontWeight.bold
+                    : pw.FontWeight.normal,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // Reusable section heading.
+    pw.Widget heading(String title) {
+      return pw.Padding(
+        padding: const pw.EdgeInsets.only(top: 14, bottom: 6),
+        child: pw.Text(
+          title,
+          style: pw.TextStyle(
+            fontSize: 13,
+            fontWeight: pw.FontWeight.bold,
+          ),
+        ),
+      );
+    }
+
+    // Build the Daily PDF document.
+    doc.addPage(
+      pw.MultiPage(
+        margin: const pw.EdgeInsets.all(32),
+        build: (_) => [
+          // Document title and selected date.
+          pw.Text(
+            'Daily Cash Flow Statement',
+            style: pw.TextStyle(
+              fontSize: 20,
+              fontWeight: pw.FontWeight.bold,
+            ),
+          ),
+          pw.SizedBox(height: 4),
+          pw.Text(DateFormat('EEEE, d MMMM yyyy').format(selectedDay)),
+          pw.Divider(),
+
+          // Income transactions for the selected day.
+          heading('Income'),
+
+          if (dailyIncome.isEmpty)
+            line('No income recorded', rm(0)),
+
+          for (final r in dailyIncome)
+            line(
+              'Payment #${r.paymentId} · ${r.customerName}',
+              rm(r.amount),
+            ),
+
+          line(
+            'Total Income',
+            rm(totalIncome),
+            bold: true,
+          ),
+
+          pw.Divider(),
+
+          // Business expense transactions for the selected day.
+          heading('Business Expenses'),
+
+          if (dailyExpenses.isEmpty)
+            line('No expenses recorded', rm(0)),
+
+          for (final r in dailyExpenses)
+            line(
+              r.description == null || r.description!.trim().isEmpty
+                  ? r.typeLabel
+                  : '${r.typeLabel} · ${r.description}',
+              rm(r.amount),
+            ),
+
+          line(
+            'Total Expenses',
+            rm(totalExpenses),
+            bold: true,
+          ),
+
+          pw.SizedBox(height: 12),
+
+          // Display the daily net cash flow.
+          pw.Container(
+            padding: const pw.EdgeInsets.all(10),
+            decoration: pw.BoxDecoration(
+              color: isProfit
+                  ? pdf.PdfColors.green100
+                  : pdf.PdfColors.red100,
+              borderRadius: pw.BorderRadius.circular(6),
+            ),
+            child: line(
+              'Net Cash Flow (${isProfit ? 'Profit' : 'Deficit'})',
+              rm(net),
+              bold: true,
+            ),
+          ),
+
+          pw.SizedBox(height: 16),
+
+          // Record the PDF generation date.
+          pw.Text(
+            'Generated on ${DateFormat('d MMM yyyy').format(DateTime.now())}',
+            style: const pw.TextStyle(
+              fontSize: 9,
+              color: pdf.PdfColors.grey700,
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return doc.save();
+  }
   // ---------------------------------------------------------- Excel
   // Generates financial records and optionally embeds receipt photos.
   static Future<List<int>> buildExcel(

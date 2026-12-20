@@ -107,7 +107,7 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
       backgroundColor: const Color(0xFFF5F6FC),
       appBar: AppBar(
         foregroundColor: Colors.white,
-        title: const Text('Create Booking'),
+        title: const Text('Create Booking',style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),),
       ),
       body: customers.when(
         loading: () => const Center(child: CircularProgressIndicator()),

@@ -118,7 +118,7 @@ class _WorkerSalaryPageState extends ConsumerState<WorkerSalaryPage> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Worker Salary')),
+      appBar: AppBar(title: const Text('Worker Salary', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
