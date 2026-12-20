@@ -109,31 +109,42 @@ class MonthlyCashFlowPage extends ConsumerWidget {
     if (picked != null) ref.read(cashFlowDayProvider.notifier).set(picked);
   }
 
-  // Exports the PDF cash flow statement.
+  // Exports the PDF statement according to the selected cash flow mode.
   Future<void> _export(
-    BuildContext context,
-    YearData d,
-    DateTime month,
-    bool pdfFile,
-    bool annual,
-  ) async {
+      BuildContext context,
+      YearData d,
+      DateTime month,
+      bool pdfFile,
+      bool annual,
+      CashFlowMode mode,
+      DateTime day,
+      ) async {
     // This method handles PDF export only.
     if (!pdfFile) return;
 
-    // Generate the filename based on the selected period.
-    final tag = annual ? '${month.year}' : DateFormat('yyyy-MM').format(month);
+    // Generate a filename based on the selected reporting period.
+    final tag = mode == CashFlowMode.daily
+        ? DateFormat('yyyy-MM-dd').format(day)
+        : annual
+        ? '${month.year}'
+        : DateFormat('yyyy-MM').format(month);
 
     try {
-      // Generate the PDF statement.
+      // Generate the correct PDF based on Daily, Monthly or Annual mode.
       final bytes = await ReportExporter.buildStatementPdf(
         d,
         month.month,
         annual: annual,
+        day: mode == CashFlowMode.daily ? day : null,
       );
 
-      // Share the generated PDF.
+      // Share the generated PDF using the appropriate filename.
       await ReportExporter.shareBytes(
-        fileName: annual ? 'Annual_Cash_Flow_$tag.pdf' : 'Cash_Flow_$tag.pdf',
+        fileName: mode == CashFlowMode.daily
+            ? 'Daily_Cash_Flow_$tag.pdf'
+            : annual
+            ? 'Annual_Cash_Flow_$tag.pdf'
+            : 'Cash_Flow_$tag.pdf',
         bytes: bytes,
         mimeType: 'application/pdf',
       );
@@ -142,7 +153,9 @@ class MonthlyCashFlowPage extends ConsumerWidget {
       if (!context.mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('The PDF file could not be created.')),
+        const SnackBar(
+          content: Text('The PDF file could not be created.'),
+        ),
       );
     }
   }
@@ -283,7 +296,8 @@ class MonthlyCashFlowPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Monthly Cash Flow'),
+        title: const Text('Monthly Cash Flow',style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),),
+
         foregroundColor: Colors.white,
         actions: [
           if (mode != CashFlowMode.daily)
@@ -304,9 +318,18 @@ class MonthlyCashFlowPage extends ConsumerWidget {
             ),
           IconButton(
             tooltip: 'Download statement (PDF)',
+            // Pass the current mode and selected day to the PDF exporter.
             onPressed: data == null
                 ? null
-                : () => _export(context, data, month, true, annual),
+                : () => _export(
+              context,
+              data,
+              month,
+              true,
+              annual,
+              mode,
+              day,
+            ),
             icon: const Icon(Icons.picture_as_pdf_outlined),
           ),
           IconButton(
