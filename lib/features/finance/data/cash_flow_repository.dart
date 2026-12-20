@@ -76,46 +76,108 @@ class CashFlowRepository {
     return out;
   }
 
-  // ---------------- income ----------------
+
+// ---------------- income ----------------
   Future<List<IncomeRow>> _income(String start, String end) async {
+    // Define the payment ID column.
     const c = CashFlowColumns.paymentId;
+
+    // Fetch all paid payments within the selected year.
     final payments = await _paged(
           (from, to) => _client
           .from(CashFlowColumns.paymentTable)
-          .select('${CashFlowColumns.paymentId}, ${CashFlowColumns.paymentDate}')
+          .select(
+        '${CashFlowColumns.paymentId}, '
+            '${CashFlowColumns.paymentDate}',
+      )
           .eq(CashFlowColumns.paymentStatus, CashFlowColumns.paidValue)
           .gte(CashFlowColumns.paymentDate, start)
           .lt(CashFlowColumns.paymentDate, end)
           .order(c)
           .range(from, to),
     );
+
+    // Return an empty list if there are no paid payments.
     if (payments.isEmpty) return [];
 
+    // Create a map to store payment dates using payment IDs.
     final dateById = <int, DateTime>{
       for (final p in payments)
         (p[CashFlowColumns.paymentId] as num).toInt():
         DateTime.parse(p[CashFlowColumns.paymentDate] as String),
     };
+
+    // Get all payment IDs.
     final ids = dateById.keys.toList();
 
+    // Store the final income records.
     final rows = <IncomeRow>[];
+
+    // Query bookings in batches of 150 payment IDs.
     for (var i = 0; i < ids.length; i += 150) {
       final chunk = ids.sublist(i, min(i + 150, ids.length));
+
+      // Fetch booking details and the related customer name.
       final bookings = await _client
           .from(CashFlowColumns.bookingTable)
-          .select(
-        '${CashFlowColumns.bookingPaymentId}, ${CashFlowColumns.servicePrice}',
+          .select('''
+      ${CashFlowColumns.bookingPaymentId},
+      ${CashFlowColumns.servicePrice},
+      Customer!Booking_Customer_ID_fkey(
+        Customer_Name
       )
+    ''')
           .inFilter(CashFlowColumns.bookingPaymentId, chunk);
 
-      for (final b in bookings) {
-        final pid = (b[CashFlowColumns.bookingPaymentId] as num).toInt();
-        final price = (b[CashFlowColumns.servicePrice] as num?)?.toDouble() ?? 0;
-        final date = dateById[pid];
-        if (date == null) continue;
-        rows.add(IncomeRow(paymentId: pid, date: date, amount: price));
+      // Process each booking record.
+      // Process each booking record.
+      for (final booking in bookings) {
+        // Get the payment ID linked to this booking.
+        final paymentId =
+        (booking[CashFlowColumns.bookingPaymentId] as num).toInt();
+
+        // Get the payment date from the payment records.
+        final paymentDate = dateById[paymentId];
+
+        // Skip records if the payment date cannot be found.
+        if (paymentDate == null) continue;
+
+        // Get the service price for this booking.
+        final rawPrice = booking[CashFlowColumns.servicePrice];
+
+        final amount = (rawPrice as num?)?.toDouble() ?? 0.0;
+
+        // Get the related Customer information.
+        final customer = booking['Customer'];
+
+        // Extract the customer name.
+        String customerName = 'Customer';
+
+        if (customer is Map<String, dynamic>) {
+          customerName =
+              customer['Customer_Name']?.toString() ?? 'Customer';
+        } else if (customer is List && customer.isNotEmpty) {
+          final firstCustomer = customer.first;
+
+          if (firstCustomer is Map) {
+            customerName =
+                firstCustomer['Customer_Name']?.toString() ?? 'Customer';
+          }
+        }
+
+        // Create an income record for this booking.
+        rows.add(
+          IncomeRow(
+            paymentId: paymentId,
+            date: paymentDate,
+            amount: amount,
+            customerName: customerName,
+          ),
+        );
       }
+
     }
+
     return rows;
   }
 
@@ -127,10 +189,17 @@ class CashFlowRepository {
     final data = await _paged(
           (from, to) => _client
           .from(ExpenseColumns.table)
-          .select(
-        '${ExpenseColumns.id}, ${ExpenseColumns.date}, ${ExpenseColumns.type}, '
-            '${ExpenseColumns.amount}, ${ExpenseColumns.receiptNum}',
-      )
+          // Fetch expense records, including description and receipt information.
+              .select(
+            '${ExpenseColumns.id}, '
+                '${ExpenseColumns.date}, '
+                '${ExpenseColumns.type}, '
+                '${ExpenseColumns.amount}, '
+                '${ExpenseColumns.receiptNum}, '
+                '${ExpenseColumns.description}, '
+                '${ExpenseColumns.entryMethod}, '
+                '${ExpenseColumns.receiptImage}',
+          )
           .gte(ExpenseColumns.date, start)
           .lt(ExpenseColumns.date, end)
           .order(ExpenseColumns.id)
@@ -144,12 +213,17 @@ class CashFlowRepository {
       final amount = (r[ExpenseColumns.amount] as num).toDouble();
       final rawType = r[ExpenseColumns.type] as String?;
       final type = ExpenseType.fromDb(rawType); // your team's ExpenseType
+      // Create an expense row with all details needed by the Cash Flow page.
       rows.add(
         ExpenseRow(
+          id: (r[ExpenseColumns.id] as num).toInt(),
           date: date,
           typeLabel: type?.label ?? rawType ?? 'Others',
           amount: amount,
           receiptNumber: r[ExpenseColumns.receiptNum] as String?,
+          entryMethod: r[ExpenseColumns.entryMethod] as String?,
+          description: r[ExpenseColumns.description] as String?,
+          receiptImage: r[ExpenseColumns.receiptImage] as String?,
         ),
       );
       typed.add(_TypedExpense(date, type, amount));

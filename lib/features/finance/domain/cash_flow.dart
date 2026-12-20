@@ -1,28 +1,51 @@
 import 'expense_type.dart';
 
+// One income record from a payment.
 class IncomeRow {
   const IncomeRow({
     required this.paymentId,
     required this.date,
     required this.amount,
+    required this.customerName,
   });
+
   final int paymentId;
   final DateTime date;
   final double amount;
+  final String customerName;
 }
 
+// Stores complete business expense information.
+// Stores all information required by the Expense Details sheet.
+// Stores complete business expense information.
 class ExpenseRow {
   const ExpenseRow({
+    required this.id,
     required this.date,
     required this.typeLabel,
     required this.amount,
     this.receiptNumber,
+    this.entryMethod,
+    this.description, // Custom description for Others category.
+    this.receiptImage,
   });
+
+  // Unique expense record ID.
+  final int id;
+
+  // Basic expense information.
   final DateTime date;
   final String typeLabel;
   final double amount;
+
+  // Additional expense details.
   final String? receiptNumber;
+  final String? entryMethod;
+  final String? description;
+  final String? receiptImage;
 }
+
+
 
 class SalaryRow {
   const SalaryRow({
@@ -37,18 +60,23 @@ class SalaryRow {
   final double total;
 }
 
-/// One line in the daily list (green = income, red = expense).
+// One line in the daily cash flow list.
 class DayEntry {
   const DayEntry({
     required this.label,
     required this.amount,
     required this.isIncome,
     this.sub,
+    this.paymentId,
+    this.expense, // Stores complete expense information.
   });
+
   final String label;
   final String? sub;
   final double amount;
   final bool isIncome;
+  final int? paymentId;
+  final ExpenseRow? expense;
 }
 
 /// All income / expense lines of one calendar day.
@@ -114,35 +142,61 @@ class YearData {
     DayGroup groupOf(DateTime d) =>
         days.putIfAbsent(d.day, () => DayGroup(DateTime(d.year, d.month, d.day)));
 
-    // income: add up the bookings that belong to the same payment
-    final perPayment = <int, Map<int, double>>{}; // day -> paymentId -> amount
-    for (final r in income.where((r) => r.date.month == month)) {
+    // Group income records by day and payment ID.
+    final perPayment = <int, Map<int, double>>{};
+
+// Store customer names using payment IDs.
+    final customerNameByPaymentId = <int, String>{};
+
+    // Only include income records belonging to this year and month.
+    for (final r in income.where(
+          (r) => r.date.year == year && r.date.month == month,
+    )) {
       final byPay = perPayment.putIfAbsent(r.date.day, () => {});
+
+      // Accumulate booking prices belonging to the same payment.
       byPay[r.paymentId] = (byPay[r.paymentId] ?? 0) + r.amount;
+
+      // Save the customer name for this payment.
+      customerNameByPaymentId[r.paymentId] = r.customerName;
+
       groupOf(r.date);
     }
+
+// Generate one income entry for each payment.
     perPayment.forEach((day, byPay) {
       final g = days[day]!;
+
       byPay.forEach((pid, amount) {
+        // Retrieve the customer name for this payment.
+        final customerName =
+            customerNameByPaymentId[pid] ?? 'Customer';
+
         g.entries.add(
           DayEntry(
             label: 'Service payment',
-            sub: 'Payment #$pid',
+            sub: customerName,
             amount: amount,
             isIncome: true,
+            paymentId: pid,
           ),
         );
       });
     });
 
-    for (final r in expenses.where((r) => r.date.month == month)) {
+    // Only include expense records belonging to this year and month.
+    for (final r in expenses.where(
+          (r) => r.date.year == year && r.date.month == month,
+    )) {
       final no = r.receiptNumber;
+      // Add the complete expense record to the daily list.
       groupOf(r.date).entries.add(
         DayEntry(
           label: r.typeLabel,
           sub: (no == null || no.trim().isEmpty) ? null : 'Receipt $no',
           amount: r.amount,
           isIncome: false,
+          expense: r,
         ),
       );
     }
@@ -156,7 +210,12 @@ class YearData {
   DayGroup? dayGroup(DateTime date) {
     if (date.year != year) return null;
     for (final g in dailyGroups(date.month)) {
-      if (g.date.day == date.day) return g;
+      // Match the complete calendar date, not just the day number.
+      if (g.date.year == date.year &&
+          g.date.month == date.month &&
+          g.date.day == date.day) {
+        return g;
+      }
     }
     return null;
   }
