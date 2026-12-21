@@ -1,4 +1,3 @@
-
 import 'dart:io';
 
 import 'package:flutter_image_compress/flutter_image_compress.dart';
@@ -6,10 +5,8 @@ import 'package:path_provider/path_provider.dart';
 
 // Handles receipt image compression before uploading to Supabase.
 class ImageCompressionService {
-
   // Compress the original receipt image into JPEG format.
   static Future<File> compressReceipt(File original) async {
-
     // Get the temporary directory on the device.
     final directory = await getTemporaryDirectory();
 

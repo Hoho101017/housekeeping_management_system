@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:housekeeping_management_system/core/themes/app_theme.dart';
 
 import 'package:camera/camera.dart';
@@ -100,7 +101,10 @@ class _ReceiptCameraViewState extends State<ReceiptCameraView>
 
   Future<void> _capture() async {
     final c = _controller;
-    if (c == null || !c.value.isInitialized || c.value.isTakingPicture || _busy) {
+    if (c == null ||
+        !c.value.isInitialized ||
+        c.value.isTakingPicture ||
+        _busy) {
       return;
     }
     setState(() => _busy = true);
@@ -155,8 +159,11 @@ class _ReceiptCameraViewState extends State<ReceiptCameraView>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.videocam_off_outlined,
-                  color: Colors.white70, size: 40),
+              const Icon(
+                Icons.videocam_off_outlined,
+                color: Colors.white70,
+                size: 40,
+              ),
               const SizedBox(height: 12),
               Text(
                 _error!,
@@ -221,8 +228,11 @@ class _ReceiptCameraViewState extends State<ReceiptCameraView>
                     IconButton(
                       tooltip: 'Choose from gallery',
                       onPressed: _busy ? null : _pickFromGallery,
-                      icon: const Icon(Icons.photo_library_outlined,
-                          color: Colors.white, size: 28),
+                      icon: const Icon(
+                        Icons.photo_library_outlined,
+                        color: Colors.white,
+                        size: 28,
+                      ),
                     ),
                     GestureDetector(
                       onTap: _capture,
@@ -240,10 +250,15 @@ class _ReceiptCameraViewState extends State<ReceiptCameraView>
                         child: _busy
                             ? const Padding(
                                 padding: EdgeInsets.all(20),
-                                child: CircularProgressIndicator(strokeWidth: 3),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 3,
+                                ),
                               )
-                            : const Icon(Icons.photo_camera,
-                                color: AppColors.primaryIndigo, size: 30),
+                            : const Icon(
+                                Icons.photo_camera,
+                                color: AppColors.primaryIndigo,
+                                size: 30,
+                              ),
                       ),
                     ),
                     IconButton(

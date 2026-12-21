@@ -107,7 +107,10 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
       backgroundColor: const Color(0xFFF5F6FC),
       appBar: AppBar(
         foregroundColor: Colors.white,
-        title: const Text('Create Booking',style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),),
+        title: const Text(
+          'Create Booking',
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        ),
       ),
       body: customers.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -214,7 +217,10 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
                           Icons.person_outline,
                         ).copyWith(
                           hintText: 'Search name or phone number',
-                          suffixIcon: const Icon(Icons.search, color: AppColors.primaryIndigo),
+                          suffixIcon: const Icon(
+                            Icons.search,
+                            color: AppColors.primaryIndigo,
+                          ),
                         ),
                     validator: (_) => selectedCustomer == null
                         ? 'Please select a customer'
@@ -371,7 +377,10 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.timer_outlined, color: AppColors.primaryIndigo),
+                    const Icon(
+                      Icons.timer_outlined,
+                      color: AppColors.primaryIndigo,
+                    ),
                     const SizedBox(width: 10),
                     Text(
                       hours == null
@@ -704,7 +713,6 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
       final List<Map<String, dynamic>> filteredWorkers = [];
 
       for (final worker in allWorkers) {
-
         // Only display active workers with type 'Maid'
         final workerType = worker['Worker_Type']
             ?.toString()
@@ -980,7 +988,10 @@ class _EditBookingScreenState extends ConsumerState<EditBookingScreen> {
                 isExpanded: true,
                 decoration: const InputDecoration(
                   labelText: 'Customer',
-                  prefixIcon: Icon(Icons.person_outline, color: AppColors.primaryIndigo),
+                  prefixIcon: Icon(
+                    Icons.person_outline,
+                    color: AppColors.primaryIndigo,
+                  ),
                   filled: true,
                   fillColor: Colors.white,
                 ),
@@ -1020,7 +1031,10 @@ class _EditBookingScreenState extends ConsumerState<EditBookingScreen> {
                 initialValue: selectedSession,
                 decoration: const InputDecoration(
                   labelText: 'Select Standard Session',
-                  prefixIcon: Icon(Icons.access_time, color: AppColors.primaryIndigo),
+                  prefixIcon: Icon(
+                    Icons.access_time,
+                    color: AppColors.primaryIndigo,
+                  ),
                   filled: true,
                   fillColor: Colors.white,
                 ),
@@ -1045,7 +1059,6 @@ class _EditBookingScreenState extends ConsumerState<EditBookingScreen> {
                     value: '08:00-16:00',
                     child: Text('Full Day (8 AM – 4 PM)'),
                   ),
-
                 ],
                 onChanged: (value) {
                   if (value != null) {
@@ -1066,7 +1079,10 @@ class _EditBookingScreenState extends ConsumerState<EditBookingScreen> {
                   labelText: 'Service Time (Start-End)',
                   hintText: 'Example: 08:00-12:30',
                   helperText: '24-hour format. You can customise the time.',
-                  prefixIcon: Icon(Icons.schedule, color: AppColors.primaryIndigo),
+                  prefixIcon: Icon(
+                    Icons.schedule,
+                    color: AppColors.primaryIndigo,
+                  ),
                   filled: true,
                   fillColor: Colors.white,
                 ),
@@ -1244,7 +1260,10 @@ class _EditBookingScreenState extends ConsumerState<EditBookingScreen> {
                           isExpanded: true,
                           decoration: const InputDecoration(
                             labelText: 'Payment Method',
-                            prefixIcon: Icon(Icons.payment, color: AppColors.primaryIndigo),
+                            prefixIcon: Icon(
+                              Icons.payment,
+                              color: AppColors.primaryIndigo,
+                            ),
                             filled: true,
                             fillColor: Colors.white,
                           ),

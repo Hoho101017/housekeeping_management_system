@@ -1,13 +1,8 @@
-
 import 'package:material_ui/material_ui.dart';
 
 // The 8 expense categories used by the Housekeeping Management System.
 enum ExpenseType {
-  petrol(
-    'Petrol',
-    'Petrol',
-    Icons.local_gas_station_rounded,
-  ),
+  petrol('Petrol', 'Petrol', Icons.local_gas_station_rounded),
 
   transportation(
     'Transportation',
@@ -15,29 +10,13 @@ enum ExpenseType {
     Icons.directions_bus_rounded,
   ),
 
-  rental(
-    'Rental',
-    'Rental',
-    Icons.home_work_rounded,
-  ),
+  rental('Rental', 'Rental', Icons.home_work_rounded),
 
-  utilities(
-    'Utilities',
-    'Utilities',
-    Icons.electrical_services_rounded,
-  ),
+  utilities('Utilities', 'Utilities', Icons.electrical_services_rounded),
 
-  staffWelfare(
-    'Staff Welfare',
-    'Welfare',
-    Icons.groups_rounded,
-  ),
+  staffWelfare('Staff Welfare', 'Welfare', Icons.groups_rounded),
 
-  maintenanceRepair(
-    'Maintenance & Repair',
-    'Maintenance',
-    Icons.build_rounded,
-  ),
+  maintenanceRepair('Maintenance & Repair', 'Maintenance', Icons.build_rounded),
 
   officeExpenses(
     'Office Expenses',
@@ -45,11 +24,7 @@ enum ExpenseType {
     Icons.business_center_rounded,
   ),
 
-  others(
-    'Others',
-    'Others',
-    Icons.category_rounded,
-  );
+  others('Others', 'Others', Icons.category_rounded);
 
   // Constructor for database value, UI label and icon.
   const ExpenseType(this.dbValue, this.label, this.icon);
@@ -89,7 +64,7 @@ enum EntryMethod {
   // Convert database value into EntryMethod.
   static EntryMethod fromDb(String? value) {
     return EntryMethod.values.firstWhere(
-          (method) => method.dbValue == value,
+      (method) => method.dbValue == value,
       orElse: () => EntryMethod.manual,
     );
   }

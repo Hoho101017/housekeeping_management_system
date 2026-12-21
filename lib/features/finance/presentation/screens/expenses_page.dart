@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:housekeeping_management_system/core/themes/app_theme.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,10 +36,8 @@ class _ExpensesPageState extends ConsumerState<ExpensesPage> {
     final saved = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
-        builder: (_) => AddExpensePage(
-          method: EntryMethod.aiScan,
-          initialReceipt: file,
-        ),
+        builder: (_) =>
+            AddExpensePage(method: EntryMethod.aiScan, initialReceipt: file),
       ),
     );
     if (!mounted) return;
@@ -108,8 +107,11 @@ class _ExpensesPageState extends ConsumerState<ExpensesPage> {
                     child: Container(
                       color: const Color(0xFF2E3B2A),
                       child: const Center(
-                        child: Icon(Icons.photo_camera_outlined,
-                            color: Colors.white38, size: 48),
+                        child: Icon(
+                          Icons.photo_camera_outlined,
+                          color: Colors.white38,
+                          size: 48,
+                        ),
                       ),
                     ),
                   ),

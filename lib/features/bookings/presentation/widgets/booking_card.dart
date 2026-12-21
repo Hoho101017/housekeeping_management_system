@@ -55,18 +55,15 @@ class BookingCard extends StatelessWidget {
 
     if (start.length != 2 || end.length != 2) return 0;
 
-    final startMinutes =
-        int.parse(start[0]) * 60 + int.parse(start[1]);
+    final startMinutes = int.parse(start[0]) * 60 + int.parse(start[1]);
 
-    final endMinutes =
-        int.parse(end[0]) * 60 + int.parse(end[1]);
+    final endMinutes = int.parse(end[0]) * 60 + int.parse(end[1]);
 
     return (endMinutes - startMinutes) / 60;
   }
 
   @override
   Widget build(BuildContext context) {
-
     return Card(
       elevation: 1,
 
@@ -74,7 +71,6 @@ class BookingCard extends StatelessWidget {
       color: serviceHours >= 8
           ? Colors.cyan.withValues(alpha: 0.08)
           : Colors.white,
-
 
       margin: const EdgeInsets.only(bottom: 12),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

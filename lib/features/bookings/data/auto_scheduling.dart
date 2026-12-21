@@ -7,9 +7,7 @@ class AutoSchedulingService {
 
   // Get the selected regular customer's details
   // customer ID obtained from previous page
-  Future<Map<String, dynamic>> getRegularCustomerDetails(
-      int customerId,
-      ) async {
+  Future<Map<String, dynamic>> getRegularCustomerDetails(int customerId) async {
     final response = await _supabase
         .from('Regular_Customer')
         .select('''
@@ -42,8 +40,7 @@ class AutoSchedulingService {
         .from('Booking')
         .select('Auto_Schedule_ID')
         .eq('Customer_ID', customerId)
-
-    //Auto schedule is active if its id is not null
+        //Auto schedule is active if its id is not null
         .not('Auto_Schedule_ID', 'is', null)
         .gte('Service_Date', today)
         .order('Service_Date', ascending: true)
@@ -65,26 +62,22 @@ class AutoSchedulingService {
     final regularCustomer = await getRegularCustomerDetails(customerId);
     final customer = _getCustomerData(regularCustomer);
 
-    final frequency =
-    (regularCustomer['Service_Frequency'] ?? '')
+    final frequency = (regularCustomer['Service_Frequency'] ?? '')
         .toString()
         .trim();
 
-    final preferredDay =
-    (regularCustomer['Preferred_Day'] ?? '')
+    final preferredDay = (regularCustomer['Preferred_Day'] ?? '')
         .toString()
         .trim();
 
-    final preferredTime =
-    (regularCustomer['Preferred_Time'] ?? '')
+    final preferredTime = (regularCustomer['Preferred_Time'] ?? '')
         .toString()
         .trim();
 
     //special price given to the regular customer
     final price = _toDouble(regularCustomer['Default_Price']);
 
-    final serviceAddress =
-    (customer['Customer_Address'] ?? '').toString();
+    final serviceAddress = (customer['Customer_Address'] ?? '').toString();
 
     if (preferredDay.isEmpty) {
       throw Exception('Customer preferred day is missing.');
@@ -93,7 +86,7 @@ class AutoSchedulingService {
     if (!_isValidServiceTime(preferredTime)) {
       throw Exception(
         'Invalid preferred time: $preferredTime. '
-            'Expected format such as 14:00-17:00.',
+        'Expected format such as 14:00-17:00.',
       );
     }
 
@@ -113,9 +106,7 @@ class AutoSchedulingService {
     );
 
     if (bookingDates.isEmpty) {
-      throw Exception(
-        'No booking dates could be generated.',
-      );
+      throw Exception('No booking dates could be generated.');
     }
 
     // Check all conflicts before creating any records
@@ -156,11 +147,11 @@ class AutoSchedulingService {
         final paymentResponse = await _supabase
             .from('Payment')
             .insert({
-          //default status for auto scheduling is unpaid
-          'Payment_Status': 'Unpaid',
-          'Payment_Date': null,
-          'Payment_Method': null,
-        })
+              //default status for auto scheduling is unpaid
+              'Payment_Status': 'Unpaid',
+              'Payment_Date': null,
+              'Payment_Method': null,
+            })
             .select('Payment_ID')
             .single();
 
@@ -172,16 +163,15 @@ class AutoSchedulingService {
         final bookingResponse = await _supabase
             .from('Booking')
             .insert({
-          'Customer_ID': customerId,
-          'Auto_Schedule_ID': scheduleId,
-          'Payment_ID': paymentId,
-          'Service_Date': _formatDate(date),
-          'Service_Time': preferredTime,
-          'Service_Price': price,
-          'Service_Address': serviceAddress,
-          'Additional_Notes':
-          regularCustomer['Special_Request'],
-        })
+              'Customer_ID': customerId,
+              'Auto_Schedule_ID': scheduleId,
+              'Payment_ID': paymentId,
+              'Service_Date': _formatDate(date),
+              'Service_Time': preferredTime,
+              'Service_Price': price,
+              'Service_Address': serviceAddress,
+              'Additional_Notes': regularCustomer['Special_Request'],
+            })
             .select('Booking_ID')
             .single();
 
@@ -200,28 +190,20 @@ class AutoSchedulingService {
           await _supabase
               .from('Booking')
               .delete()
-              .inFilter(
-            'Booking_ID',
-            createdBookingIds,
-          );
+              .inFilter('Booking_ID', createdBookingIds);
         }
 
         if (createdPaymentIds.isNotEmpty) {
           await _supabase
               .from('Payment')
               .delete()
-              .inFilter(
-            'Payment_ID',
-            createdPaymentIds,
-          );
+              .inFilter('Payment_ID', createdPaymentIds);
         }
       } catch (_) {
         // Keep the original error
       }
 
-      throw Exception(
-        'Failed to activate auto scheduling: $e',
-      );
+      throw Exception('Failed to activate auto scheduling: $e');
     }
   }
 
@@ -237,10 +219,7 @@ class AutoSchedulingService {
       throw Exception('Invalid preferred day: $preferredDay');
     }
 
-    final firstDate = _nextPreferredDay(
-      startDate,
-      weekday,
-    );
+    final firstDate = _nextPreferredDay(startDate, weekday);
 
     // End date is two calendar months after start date
     final endDate = _addMonthsClamped(startDate, 2);
@@ -248,7 +227,7 @@ class AutoSchedulingService {
     final dates = <DateTime>[];
 
     switch (frequency) {
-    // After 7 days
+      // After 7 days
       case 'Weekly':
         var date = firstDate;
 
@@ -258,7 +237,7 @@ class AutoSchedulingService {
         }
         break;
 
-    // After 14 days
+      // After 14 days
       case 'Every 2 Weeks':
         var date = firstDate;
 
@@ -268,7 +247,7 @@ class AutoSchedulingService {
         }
         break;
 
-    // once every month
+      // once every month
       case 'Monthly':
         dates.addAll(
           _generateMonthlyDates(
@@ -280,7 +259,7 @@ class AutoSchedulingService {
         );
         break;
 
-    // After 2 months
+      // After 2 months
       case 'Every 2 Months':
         dates.addAll(
           _generateMonthlyDates(
@@ -293,9 +272,7 @@ class AutoSchedulingService {
         break;
 
       default:
-        throw Exception(
-          'Unsupported service frequency: $frequency',
-        );
+        throw Exception('Unsupported service frequency: $frequency');
     }
 
     return dates;
@@ -314,11 +291,7 @@ class AutoSchedulingService {
     // Example: third Monday in this month and also remains third Monday next month
     final ordinal = ((firstDate.day - 1) ~/ 7) + 1;
 
-    var monthDate = DateTime(
-      firstDate.year,
-      firstDate.month,
-      1,
-    );
+    var monthDate = DateTime(firstDate.year, firstDate.month, 1);
 
     while (!monthDate.isAfter(endDate)) {
       final bookingDate = _getNthWeekday(
@@ -334,11 +307,7 @@ class AutoSchedulingService {
         dates.add(bookingDate);
       }
 
-      monthDate = DateTime(
-        monthDate.year,
-        monthDate.month + monthInterval,
-        1,
-      );
+      monthDate = DateTime(monthDate.year, monthDate.month + monthInterval, 1);
     }
 
     return dates;
@@ -346,11 +315,11 @@ class AutoSchedulingService {
 
   //Get the nth weekday of a month
   DateTime? _getNthWeekday(
-      int year,
-      int month,
-      int weekday, //preferred day of the customer
-      int ordinal,
-      ) {
+    int year,
+    int month,
+    int weekday, //preferred day of the customer
+    int ordinal,
+  ) {
     final firstDay = DateTime(year, month, 1); //1 is first day of the month
 
     /*This calculates how many days we need to move forward from the first day
@@ -383,9 +352,7 @@ class AutoSchedulingService {
     // Retrieve existing booking within the date range
     final response = await _supabase
         .from('Booking')
-        .select(
-      'Booking_ID, Service_Date, Service_Time',
-    )
+        .select('Booking_ID, Service_Date, Service_Time')
         .eq('Customer_ID', customerId)
         .gte('Service_Date', startDate) //greater or equal to
         .lte('Service_Date', endDate); //less than or equal to
@@ -414,7 +381,8 @@ class AutoSchedulingService {
 
         // Check against the booking time to prevent overlapping booking
         final overlaps =
-            newRange.start < existingRange.end && newRange.end > existingRange.start;
+            newRange.start < existingRange.end &&
+            newRange.end > existingRange.start;
 
         if (overlaps) {
           conflicts.add(
@@ -482,9 +450,7 @@ class AutoSchedulingService {
   }
 
   // Deactivate auto scheduling
-  Future<int> deactivateSchedule(
-      String scheduleId,
-      ) async {
+  Future<int> deactivateSchedule(String scheduleId) async {
     final today = _formatDate(DateTime.now());
 
     // Get future bookings for this schedule
@@ -588,9 +554,7 @@ class AutoSchedulingService {
   // Helper Methods
   /* Retrieve and extract the customer's information from
   the Customer relationship inside a regularCustomer record.*/
-  Map<String, dynamic> _getCustomerData(
-      Map<String, dynamic> regularCustomer,
-      ) {
+  Map<String, dynamic> _getCustomerData(Map<String, dynamic> regularCustomer) {
     final customer = regularCustomer['Customer'];
 
     if (customer is Map) {
@@ -599,9 +563,7 @@ class AutoSchedulingService {
 
     if (customer is List && customer.isNotEmpty) {
       if (customer.first is Map) {
-        return Map<String, dynamic>.from(
-          customer.first,
-        );
+        return Map<String, dynamic>.from(customer.first);
       }
     }
 
@@ -629,39 +591,18 @@ class AutoSchedulingService {
     }
   }
 
-  DateTime _nextPreferredDay(
-      DateTime date,
-      int preferredWeekday,
-      ) {
-    final currentDate = DateTime(
-      date.year,
-      date.month,
-      date.day,
-    );
+  DateTime _nextPreferredDay(DateTime date, int preferredWeekday) {
+    final currentDate = DateTime(date.year, date.month, date.day);
 
-    final difference =
-        (preferredWeekday - currentDate.weekday + 7) % 7;
+    final difference = (preferredWeekday - currentDate.weekday + 7) % 7;
 
-    return currentDate.add(
-      Duration(days: difference),
-    );
+    return currentDate.add(Duration(days: difference));
   }
 
-  DateTime _addMonthsClamped(
-      DateTime date,
-      int months,
-      ) {
-    final targetMonth = DateTime(
-      date.year,
-      date.month + months,
-      1,
-    );
+  DateTime _addMonthsClamped(DateTime date, int months) {
+    final targetMonth = DateTime(date.year, date.month + months, 1);
 
-    final lastDay = DateTime(
-      targetMonth.year,
-      targetMonth.month + 1,
-      0,
-    ).day;
+    final lastDay = DateTime(targetMonth.year, targetMonth.month + 1, 0).day;
 
     return DateTime(
       targetMonth.year,
@@ -671,14 +612,17 @@ class AutoSchedulingService {
   }
 
   String _formatDate(DateTime date) {
-    final year =
-    date.year.toString().padLeft(4, '0'); //ensure year has 4 digits
+    final year = date.year.toString().padLeft(
+      4,
+      '0',
+    ); //ensure year has 4 digits
 
-    final month =
-    date.month.toString().padLeft(2, '0'); //ensure month has 2 digits
+    final month = date.month.toString().padLeft(
+      2,
+      '0',
+    ); //ensure month has 2 digits
 
-    final day =
-    date.day.toString().padLeft(2, '0'); //ensure day has 2 digits
+    final day = date.day.toString().padLeft(2, '0'); //ensure day has 2 digits
 
     return '$year-$month-$day';
   }
@@ -698,9 +642,7 @@ class AutoSchedulingService {
     final times = value.split('-');
 
     if (times.length != 2) {
-      throw FormatException(
-        'Invalid service time format. Use HH:mm-HH:mm.',
-      );
+      throw FormatException('Invalid service time format. Use HH:mm-HH:mm.');
     }
 
     int convertToMinutes(String time) {
@@ -729,9 +671,7 @@ class AutoSchedulingService {
     final end = convertToMinutes(times[1]);
 
     if (end <= start) {
-      throw ArgumentError(
-        'End time must be later than start time.',
-      );
+      throw ArgumentError('End time must be later than start time.');
     }
 
     return (start: start, end: end);
@@ -790,19 +730,19 @@ class AutoScheduleWorkerAvailabilityException implements Exception {
   final String requestedServiceTime;
 
   AutoScheduleWorkerAvailabilityException(
-      this.unavailableDates,
-      this.requestedServiceTime,
-      );
+    this.unavailableDates,
+    this.requestedServiceTime,
+  );
 
   @override
   String toString() {
     final dates = unavailableDates
         .map(
           (date) =>
-      '${date.day.toString().padLeft(2, '0')}/'
-          '${date.month.toString().padLeft(2, '0')}/'
-          '${date.year}',
-    )
+              '${date.day.toString().padLeft(2, '0')}/'
+              '${date.month.toString().padLeft(2, '0')}/'
+              '${date.year}',
+        )
         .join(', ');
 
     return 'No available workers for the requested service time '

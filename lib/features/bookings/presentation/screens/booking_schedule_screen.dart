@@ -14,7 +14,6 @@ import 'package:housekeeping_management_system/features/bookings/presentation/sc
 import 'package:housekeeping_management_system/features/customers/presentation/screens/customer_detail.dart';
 import 'package:housekeeping_management_system/features/bookings/presentation/screens/create_booking_screen.dart';
 
-
 class BookingTimetableScreen extends ConsumerStatefulWidget {
   // Determine the initial view (Daily or Weekly).
   final bool initialShowWeekly;
@@ -99,13 +98,13 @@ class _BookingTimetableScreenState
                   : () => _downloadWeeklySchedule(bookings),
               child: isDownloading
                   ? const SizedBox(
-                width: 24,
-                height: 24,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: primaryIndigo,
-                ),
-              )
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: primaryIndigo,
+                      ),
+                    )
                   : const Icon(Icons.download),
             );
           }
@@ -154,7 +153,8 @@ class _BookingTimetableScreenState
     final displayedWeekBookings = bookings.where((booking) {
       final start = _startOfWeek(selectedDate);
       final end = start.add(const Duration(days: 6));
-      return !booking.serviceDate.isBefore(start) && booking.serviceDate.isBefore(end);
+      return !booking.serviceDate.isBefore(start) &&
+          booking.serviceDate.isBefore(end);
     }).toList();
     return Column(
       children: [
@@ -233,12 +233,15 @@ class _BookingTimetableScreenState
           if (driverAssignmentMode)
             driversAsync.when(
               loading: () => const LinearProgressIndicator(),
-              error: (error, _) =>
-                  Text('Unable to load drivers: $error'),
+              error: (error, _) => Text('Unable to load drivers: $error'),
               data: (workers) {
-                final drivers = workers.where((worker) =>
-                worker['Worker_Type']?.toString() == 'Driver' &&
-                    worker['Is_Active'] == true).toList();
+                final drivers = workers
+                    .where(
+                      (worker) =>
+                          worker['Worker_Type']?.toString() == 'Driver' &&
+                          worker['Is_Active'] == true,
+                    )
+                    .toList();
 
                 if (drivers.isEmpty) {
                   return const Text('No active drivers found.');
@@ -246,9 +249,7 @@ class _BookingTimetableScreenState
 
                 return DropdownButtonFormField<int>(
                   initialValue: selectedDriverId,
-                  decoration: const InputDecoration(
-                    labelText: 'Select Driver',
-                  ),
+                  decoration: const InputDecoration(labelText: 'Select Driver'),
                   items: drivers.map((driver) {
                     return DropdownMenuItem<int>(
                       value: (driver['Worker_ID'] as num).toInt(),
@@ -289,9 +290,9 @@ class _BookingTimetableScreenState
     try {
       final repository = ref.read(bookingRepositoryProvider);
 
-      final dayBookings = weekBookings.where(
-            (booking) => _sameDay(booking.serviceDate, normalizedDate),
-      ).toList();
+      final dayBookings = weekBookings
+          .where((booking) => _sameDay(booking.serviceDate, normalizedDate))
+          .toList();
 
       if (shouldAssign) {
         var assigned = 0;
@@ -338,9 +339,7 @@ class _BookingTimetableScreenState
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Unable to update driver assignment: $error'),
-        ),
+        SnackBar(content: Text('Unable to update driver assignment: $error')),
       );
     } finally {
       if (mounted) {
@@ -396,8 +395,8 @@ class _BookingTimetableScreenState
     final today = DateTime.now();
     final isToday =
         selectedDate.year == today.year &&
-            selectedDate.month == today.month &&
-            selectedDate.day == today.day;
+        selectedDate.month == today.month &&
+        selectedDate.day == today.day;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -447,11 +446,17 @@ class _BookingTimetableScreenState
           ),
           IconButton(
             onPressed: _previousDate,
-            icon: const Icon(Icons.chevron_left, color: AppColors.primaryIndigo),
+            icon: const Icon(
+              Icons.chevron_left,
+              color: AppColors.primaryIndigo,
+            ),
           ),
           IconButton(
             onPressed: _nextDate,
-            icon: const Icon(Icons.chevron_right, color: AppColors.primaryIndigo),
+            icon: const Icon(
+              Icons.chevron_right,
+              color: AppColors.primaryIndigo,
+            ),
           ),
           IconButton(
             onPressed: _pickDate,
@@ -535,7 +540,7 @@ class _BookingTimetableScreenState
           )
         else
           ...bookings.map(
-                (booking) => BookingCard(
+            (booking) => BookingCard(
               booking: booking,
               onTap: () => _openDetails(booking),
             ),
@@ -604,7 +609,8 @@ class _BookingTimetableScreenState
   }) {
     final today = DateTime.now();
     final isToday = _sameDay(date, today);
-    final hasBookings = morningBookings.isNotEmpty || afternoonBookings.isNotEmpty;
+    final hasBookings =
+        morningBookings.isNotEmpty || afternoonBookings.isNotEmpty;
     final normalizedDate = DateTime(date.year, date.month, date.day);
 
     // Retrieve workers and identify drivers assigned to this date
@@ -633,7 +639,6 @@ class _BookingTimetableScreenState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-
           if (driverAssignmentMode && !exportMode)
             SizedBox(
               height: 52,
@@ -676,13 +681,15 @@ class _BookingTimetableScreenState
                     ),
                     data: (assignedDates) {
                       final isAssigned = assignedDates.contains(normalizedDate);
-                      final isUpdating =
-                      updatingDriverDates.contains(normalizedDate);
+                      final isUpdating = updatingDriverDates.contains(
+                        normalizedDate,
+                      );
 
                       return CheckboxListTile(
                         dense: true,
-                        contentPadding:
-                        const EdgeInsets.symmetric(horizontal: 6),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                        ),
                         controlAffinity: ListTileControlAffinity.leading,
                         title: Text(
                           isAssigned ? 'Driver assigned' : 'Assign driver',
@@ -695,15 +702,15 @@ class _BookingTimetableScreenState
                         onChanged: !hasBookings || isUpdating
                             ? null
                             : (checked) {
-                          _toggleDriverAssignment(
-                            date: normalizedDate,
-                            shouldAssign: checked == true,
-                            weekBookings: [
-                              ...morningBookings,
-                              ...afternoonBookings,
-                            ],
-                          );
-                        },
+                                _toggleDriverAssignment(
+                                  date: normalizedDate,
+                                  shouldAssign: checked == true,
+                                  weekBookings: [
+                                    ...morningBookings,
+                                    ...afternoonBookings,
+                                  ],
+                                );
+                              },
                       );
                     },
                   );
@@ -730,29 +737,29 @@ class _BookingTimetableScreenState
                     data: (driverNames) => driverNames.isEmpty
                         ? const SizedBox.shrink()
                         : Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(
-                          Icons.drive_eta,
-                          color: secondaryYellow,
-                          size: 13,
-                        ),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            driverNames.join(', '),
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 11,
-                            ),
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(
+                                Icons.drive_eta,
+                                color: secondaryYellow,
+                                size: 13,
+                              ),
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(
+                                  driverNames.join(', '),
+                                  textAlign: TextAlign.center,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                      ],
-                    ),
                     loading: () => const SizedBox.shrink(),
                     error: (error, stackTrace) => const SizedBox.shrink(),
                   ),
@@ -780,7 +787,7 @@ class _BookingTimetableScreenState
                     Text(
                       //both day and month always contain two digits
                       '${date.day.toString().padLeft(2, '0')}/'
-                          '${date.month.toString().padLeft(2, '0')}',
+                      '${date.month.toString().padLeft(2, '0')}',
                       style: const TextStyle(
                         color: Colors.white70,
                         fontSize: 12,
@@ -868,7 +875,7 @@ class _BookingTimetableScreenState
               padding: const EdgeInsets.fromLTRB(8, 0, 8, 10),
               child: Text(
                 'More than 6 bookings in a session. '
-                    'View the daily schedule for the remaining bookings.',
+                'View the daily schedule for the remaining bookings.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.orange.shade800, fontSize: 10),
               ),
@@ -912,10 +919,10 @@ class _BookingTimetableScreenState
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       child: Material(
         child: Material(
-
           // Special colour for full day booking column
-          color: (hasBooking && repository.calculateAssignmentHours(
-              booking.serviceTime) >= 8)
+          color:
+              (hasBooking &&
+                  repository.calculateAssignmentHours(booking.serviceTime) >= 8)
               ? Colors.cyan.withValues(alpha: 0.18)
               : hasBooking
               ? lightIndigo
@@ -940,9 +947,13 @@ class _BookingTimetableScreenState
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
-
                   // Special colour for full day booking
-                  color: (hasBooking && repository.calculateAssignmentHours(booking.serviceTime) >= 8 )
+                  color:
+                      (hasBooking &&
+                          repository.calculateAssignmentHours(
+                                booking.serviceTime,
+                              ) >=
+                              8)
                       ? Colors.cyan.shade900
                       : hasBooking
                       ? primaryIndigo.withValues(alpha: 0.18)
@@ -951,92 +962,92 @@ class _BookingTimetableScreenState
               ),
               child: hasBooking
                   ? Row(
-                children: [
-                  Container(
-                    width: 3,
-                    height: double.infinity,
-                    decoration: BoxDecoration(
-                      //if unpaid, show the box colour in yellow
-                      color: booking.paymentStatus == 'Unpaid'
-                          ? secondaryYellow
-                          : primaryIndigo,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          booking.customerName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                        Container(
+                          width: 3,
+                          height: double.infinity,
+                          decoration: BoxDecoration(
+                            //if unpaid, show the box colour in yellow
+                            color: booking.paymentStatus == 'Unpaid'
+                                ? secondaryYellow
+                                : primaryIndigo,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                booking.customerName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: primaryIndigo,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 11,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                booking.workerNamesDisplay,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: Colors.grey.shade700,
+                                  fontSize: 9,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                booking.serviceTime,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: Colors.grey.shade700,
+                                  fontSize: 9,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        //in the screenshot, no icon chevron_right
+                        if (!exportMode)
+                          const Icon(
+                            Icons.chevron_right,
+                            size: 16,
                             color: primaryIndigo,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 11,
                           ),
+                      ],
+                    )
+                  : exportMode
+                  ? const SizedBox.shrink() //displayed only in export mode
+                  : Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.add_circle_outline,
+                          size: 15,
+                          color: Colors.grey.shade500,
                         ),
-                        const SizedBox(height: 3),
+                        const SizedBox(width: 5),
                         Text(
-                          booking.workerNamesDisplay,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          'Available',
                           style: TextStyle(
-                            color: Colors.grey.shade700,
-                            fontSize: 9,
-                          ),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          booking.serviceTime,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: Colors.grey.shade700,
-                            fontSize: 9,
+                            color: Colors.grey.shade600,
+                            fontSize: 10,
                           ),
                         ),
                       ],
                     ),
-                  ),
-
-
-                  //in the screenshot, no icon chevron_right
-                  if (!exportMode)
-                    const Icon(
-                      Icons.chevron_right,
-                      size: 16,
-                      color: primaryIndigo,
-                    ),
-                ],
-              )
-                  : exportMode
-                  ? const SizedBox.shrink() //displayed only in export mode
-                  : Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.add_circle_outline,
-                    size: 15,
-                    color: Colors.grey.shade500,
-                  ),
-                  const SizedBox(width: 5),
-                  Text(
-                    'Available',
-                    style: TextStyle(
-                      color: Colors.grey.shade600,
-                      fontSize: 10,
-                    ),
-                  ),
-                ],
-              ),
             ),
           ),
         ),
-      ), );
+      ),
+    );
   }
 
   Widget _buildExportWeeklySchedule(List<Booking> bookings, DateTime start) {
@@ -1069,7 +1080,7 @@ class _BookingTimetableScreenState
                   const SizedBox(height: 6),
                   Text(
                     '${_formatDate(start)} - '
-                        '${_formatDate(start.add(const Duration(days: 5)))}',
+                    '${_formatDate(start.add(const Duration(days: 5)))}',
                     style: const TextStyle(color: Colors.white70, fontSize: 14),
                   ),
                 ],
@@ -1232,34 +1243,34 @@ class _BookingTimetableScreenState
                   Expanded(
                     child: regularCustomers.isEmpty
                         ? const Center(
-                      child: Text('No regular customers found.'),
-                    )
+                            child: Text('No regular customers found.'),
+                          )
                         : ListView.builder(
-                      itemCount: regularCustomers.length,
-                      itemBuilder: (context, index) {
-                        final regularCustomer = regularCustomers[index];
-                        final customerDetails =
-                        regularCustomer['Customer']
-                        as Map<String, dynamic>?;
+                            itemCount: regularCustomers.length,
+                            itemBuilder: (context, index) {
+                              final regularCustomer = regularCustomers[index];
+                              final customerDetails =
+                                  regularCustomer['Customer']
+                                      as Map<String, dynamic>?;
 
-                        return ListTile(
-                          leading: const CircleAvatar(
-                            child: Icon(Icons.person),
+                              return ListTile(
+                                leading: const CircleAvatar(
+                                  child: Icon(Icons.person),
+                                ),
+                                title: Text(
+                                  customerDetails?['Customer_Name']
+                                          ?.toString() ??
+                                      'Unknown',
+                                ),
+                                subtitle: Text(
+                                  'Customer ID: ${regularCustomer['Customer_ID']}',
+                                ),
+                                onTap: () {
+                                  Navigator.pop(context, regularCustomer);
+                                },
+                              );
+                            },
                           ),
-                          title: Text(
-                            customerDetails?['Customer_Name']
-                                ?.toString() ??
-                                'Unknown',
-                          ),
-                          subtitle: Text(
-                            'Customer ID: ${regularCustomer['Customer_ID']}',
-                          ),
-                          onTap: () {
-                            Navigator.pop(context, regularCustomer);
-                          },
-                        );
-                      },
-                    ),
                   ),
                 ],
               ),

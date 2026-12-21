@@ -5,11 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:housekeeping_management_system/core/providers/navigation_provider.dart';
 import 'package:housekeeping_management_system/features/notifications/providers/notifications_provider.dart';
 import 'package:housekeeping_management_system/features/bookings/presentation/screens/create_booking_screen.dart';
+
 class BottomNavBar extends ConsumerWidget {
-  const BottomNavBar({
-    super.key,
-    required this.navigatorKey,
-  });
+  const BottomNavBar({super.key, required this.navigatorKey});
   // Receive the Nested Navigator key from MainPage.
   final GlobalKey<NavigatorState> navigatorKey;
 
@@ -19,7 +17,7 @@ class BottomNavBar extends ConsumerWidget {
   void _selectTab(WidgetRef ref, int index) {
     // Remove the currently opened module pages.
     navigatorKey.currentState?.popUntil(
-          (route) => route.settings.name == '/main-tabs',
+      (route) => route.settings.name == '/main-tabs',
     );
 
     // Change to the selected bottom navigation tab.
@@ -43,10 +41,7 @@ class BottomNavBar extends ConsumerWidget {
     ];
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 8,
-        vertical: 10,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
       decoration: BoxDecoration(
         color: Colors.white,
         boxShadow: [
@@ -82,9 +77,7 @@ class BottomNavBar extends ConsumerWidget {
                       horizontal: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: isSelected
-                          ? primaryIndigo
-                          : Colors.transparent,
+                      color: isSelected ? primaryIndigo : Colors.transparent,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Column(
@@ -92,9 +85,7 @@ class BottomNavBar extends ConsumerWidget {
                       children: [
                         Icon(
                           isSelected ? item.$2 : item.$1,
-                          color: isSelected
-                              ? secondaryYellow
-                              : primaryIndigo,
+                          color: isSelected ? secondaryYellow : primaryIndigo,
                           size: 20,
                         ),
                         const SizedBox(height: 4),
@@ -106,9 +97,7 @@ class BottomNavBar extends ConsumerWidget {
                             fontWeight: isSelected
                                 ? FontWeight.bold
                                 : FontWeight.w500,
-                            color: isSelected
-                                ? secondaryYellow
-                                : primaryIndigo,
+                            color: isSelected ? secondaryYellow : primaryIndigo,
                           ),
                         ),
                       ],
@@ -172,9 +161,7 @@ class BottomNavBar extends ConsumerWidget {
                       horizontal: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: isSelected
-                          ? primaryIndigo
-                          : Colors.transparent,
+                      color: isSelected ? primaryIndigo : Colors.transparent,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Column(
@@ -182,9 +169,7 @@ class BottomNavBar extends ConsumerWidget {
                       children: [
                         Icon(
                           isSelected ? item.$2 : item.$1,
-                          color: isSelected
-                              ? secondaryYellow
-                              : primaryIndigo,
+                          color: isSelected ? secondaryYellow : primaryIndigo,
                           size: 23,
                         ),
                         const SizedBox(height: 4),
@@ -196,9 +181,7 @@ class BottomNavBar extends ConsumerWidget {
                             fontWeight: isSelected
                                 ? FontWeight.bold
                                 : FontWeight.w500,
-                            color: isSelected
-                                ? secondaryYellow
-                                : primaryIndigo,
+                            color: isSelected ? secondaryYellow : primaryIndigo,
                           ),
                         ),
                       ],
@@ -209,7 +192,6 @@ class BottomNavBar extends ConsumerWidget {
             }),
           ],
         ),
-
       ),
     );
   }
