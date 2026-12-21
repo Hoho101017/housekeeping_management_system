@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:housekeeping_management_system/features/finance/data/expense.dart';
@@ -59,7 +61,7 @@ class ExpenseRepository {
   }) async {
     // Check the current Supabase login session.
     final user = _client.auth.currentUser;
-    print('Current Supabase User: ${user?.id}');
+    debugPrint('Current Supabase User: ${user?.id}');
 
     // Store the uploaded image path.
     String? path;
@@ -79,8 +81,8 @@ class ExpenseRepository {
         );
 
         // Print original and compressed image sizes.
-        print('Original size: ${receipt.lengthSync()} bytes');
-        print('Compressed size: ${compressedReceipt.lengthSync()} bytes');
+        debugPrint('Original size: ${receipt.lengthSync()} bytes');
+        debugPrint('Compressed size: ${compressedReceipt.lengthSync()} bytes');
 
         // Generate a unique storage path.
         final uid = user?.id ?? 'anonymous';
@@ -102,10 +104,10 @@ class ExpenseRepository {
 
         // Mark the upload as successful.
         imageUploaded = true;
-        print('Receipt uploaded successfully: $path');
+        debugPrint('Receipt uploaded successfully: $path');
       } else {
         // Continue saving without a receipt image.
-        print('No receipt selected');
+        debugPrint('No receipt selected');
       }
 
       // STEP 2: Insert expense information into Supabase Database.
@@ -135,20 +137,20 @@ class ExpenseRepository {
       });
 
       // Confirm successful database insertion.
-      print('STEP 3: Database insert successful');
-      print('Expense saved successfully!');
+      debugPrint('STEP 3: Database insert successful');
+      debugPrint('Expense saved successfully!');
     } catch (e, stackTrace) {
       // Display the exact step and error.
-      print('SAVE EXPENSE FAILED AT: $currentStep');
-      print('SAVE EXPENSE ERROR: $e');
-      print('STACK TRACE: $stackTrace');
+      debugPrint('SAVE EXPENSE FAILED AT: $currentStep');
+      debugPrint('SAVE EXPENSE ERROR: $e');
+      debugPrint('STACK TRACE: $stackTrace');
 
       // Remove the uploaded image if database insertion failed.
       if (imageUploaded && path != null) {
         try {
           await _client.storage.from(_bucket).remove([path]);
         } catch (cleanupError) {
-          print('IMAGE CLEANUP ERROR: $cleanupError');
+          debugPrint('IMAGE CLEANUP ERROR: $cleanupError');
         }
       }
 
@@ -221,7 +223,7 @@ class ExpenseRepository {
         await _client.storage.from(_bucket).remove([receiptPath]);
       } catch (e) {
         // The database record is already deleted.
-        print('Receipt image deletion failed: $e');
+        debugPrint('Receipt image deletion failed: $e');
       }
     }
   }

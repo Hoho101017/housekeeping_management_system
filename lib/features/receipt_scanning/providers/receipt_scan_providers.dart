@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -16,15 +17,15 @@ final receiptOcrServiceProvider = Provider<ReceiptOcrService>(
 
 // Check which receipt AI service is being used.
 final receiptAiServiceProvider = Provider<ReceiptAiService>((ref) {
-  print('AI CONFIG: ${AiConfig.useSupabaseEdgeFunction}');
+  debugPrint('AI CONFIG: ${AiConfig.useSupabaseEdgeFunction}');
 
   if (AiConfig.useSupabaseEdgeFunction) {
-    print('AI SERVICE: SupabaseReceiptAiService');
+    debugPrint('AI SERVICE: SupabaseReceiptAiService');
 
     return SupabaseReceiptAiService(Supabase.instance.client);
   }
 
-  print('AI SERVICE: LocalReceiptParser');
+  debugPrint('AI SERVICE: LocalReceiptParser');
 
   return LocalReceiptParser();
 });

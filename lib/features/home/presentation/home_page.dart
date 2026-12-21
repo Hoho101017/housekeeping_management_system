@@ -149,7 +149,7 @@ class HomePage extends ConsumerWidget {
     final amountText = netAsync.when(
       data: (v) => NumberFormat('#,##0.00').format(v),
       loading: () => '...',
-      error: (_, __) => '--',
+      error: (_, _) => '--',
     );
 
     return Container(

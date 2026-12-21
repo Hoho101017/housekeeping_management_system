@@ -1,6 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-enum WorkerType { Maid, Driver }
+enum WorkerType { maid, driver }
 
 class WorkerOption {
   final int id;
@@ -110,8 +110,8 @@ class WorkerSalaryRepository {
             id: r['Worker_ID'] as int,
             name: r['Worker_Name'] as String,
             type: r['Worker_Type'] == 'Driver'
-                ? WorkerType.Driver
-                : WorkerType.Maid,
+                ? WorkerType.driver
+                : WorkerType.maid,
           ),
         )
         .toList();
