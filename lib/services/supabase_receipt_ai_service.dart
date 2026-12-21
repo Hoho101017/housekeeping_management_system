@@ -13,8 +13,7 @@ class SupabaseReceiptAiService implements ReceiptAiService {
 
   final SupabaseClient _client;
 
-
-// Calls the Supabase Edge Function and converts its response.
+  // Calls the Supabase Edge Function and converts its response.
   @override
   Future<ReceiptExtraction> extract(String ocrText) async {
     try {
@@ -22,10 +21,7 @@ class SupabaseReceiptAiService implements ReceiptAiService {
 
       // Send OCR text to Supabase Edge Function.
       final res = await _client.functions
-          .invoke(
-        AiConfig.edgeFunctionName,
-        body: {'text': ocrText},
-      )
+          .invoke(AiConfig.edgeFunctionName, body: {'text': ocrText})
           .timeout(const Duration(seconds: 20));
 
       print('AI STEP 2: Function response received');
@@ -49,9 +45,7 @@ class SupabaseReceiptAiService implements ReceiptAiService {
         amount: amountRaw is num
             ? amountRaw.toDouble()
             : double.tryParse('$amountRaw'),
-        date: dateRaw is String
-            ? DateTime.tryParse(dateRaw)
-            : null,
+        date: dateRaw is String ? DateTime.tryParse(dateRaw) : null,
         receiptNumber: data['receipt_num'] as String?,
         source: 'ai',
       );
@@ -66,24 +60,17 @@ class SupabaseReceiptAiService implements ReceiptAiService {
       print('AI FUNCTION ERROR: $e');
       print('AI FUNCTION STACK: $stackTrace');
 
-      throw ReceiptAiUnavailableException(
-        'Supabase Function Error: $e',
-      );
+      throw ReceiptAiUnavailableException('Supabase Function Error: $e');
     } on SocketException catch (e) {
       print('AI NETWORK ERROR: $e');
 
-      throw const ReceiptAiUnavailableException(
-        'No internet connection.',
-      );
+      throw const ReceiptAiUnavailableException('No internet connection.');
     } catch (e, stackTrace) {
       // Reveal unexpected errors instead of hiding them.
       print('AI UNKNOWN ERROR: $e');
       print('AI UNKNOWN STACK: $stackTrace');
 
-      throw ReceiptAiUnavailableException(
-        'AI processing failed: $e',
-      );
+      throw ReceiptAiUnavailableException('AI processing failed: $e');
     }
   }
-
 }

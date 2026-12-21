@@ -21,8 +21,18 @@ class LocalReceiptParser implements ReceiptAiService {
   // Keywords used to identify expense categories from receipt OCR text.
   static const _keywords = <ExpenseType, List<String>>{
     ExpenseType.petrol: [
-      'petrol', 'petronas', 'shell', 'petron', 'caltex', 'bhp',
-      'ron95', 'ron 95', 'ron97', 'diesel', 'fuel', 'petros'
+      'petrol',
+      'petronas',
+      'shell',
+      'petron',
+      'caltex',
+      'bhp',
+      'ron95',
+      'ron 95',
+      'ron97',
+      'diesel',
+      'fuel',
+      'petros',
     ],
 
     ExpenseType.utilities: [
@@ -37,26 +47,39 @@ class LocalReceiptParser implements ReceiptAiService {
       'Celcom',
       'UMobile',
       'Maxis',
-      'Unifi'
+      'Unifi',
     ],
 
-
-    ExpenseType.rental: [
-      'rental', 'rent ', 'sewa', 'tenancy',
-    ],
+    ExpenseType.rental: ['rental', 'rent ', 'sewa', 'tenancy'],
 
     // Transportation expenses.
     ExpenseType.transportation: [
-      'toll', 'plus',"Pay & Go", "Coupon", "Council","Parking","Compounds",
-      'tng', 'grab', 'parking', 'taxi',
-      'bus', 'transport',
+      'toll',
+      'plus',
+      "Pay & Go",
+      "Coupon",
+      "Council",
+      "Parking",
+      "Compounds",
+      'tng',
+      'grab',
+      'parking',
+      'taxi',
+      'bus',
+      'transport',
     ],
 
     // Staff meals and company activities.
     ExpenseType.staffWelfare: [
-      'team building', 'teambuilding',
-      'restaurant', 'food', 'meal',
-      'lunch', 'dinner', 'breakfast','restaurant',
+      'team building',
+      'teambuilding',
+      'restaurant',
+      'food',
+      'meal',
+      'lunch',
+      'dinner',
+      'breakfast',
+      'restaurant',
       'cafe',
       'coffee',
       'food',
@@ -71,14 +94,17 @@ class LocalReceiptParser implements ReceiptAiService {
       'grab food',
       'Nasi',
       'Mee',
-      'Goreng','炒面',
+      'Goreng',
+      '炒面',
     ],
-
 
     // Company equipment and vehicle repairs.
     ExpenseType.maintenanceRepair: [
-      'maintenance', 'repair', 'servicing',
-      'service', 'spare parts',
+      'maintenance',
+      'repair',
+      'servicing',
+      'service',
+      'spare parts',
     ],
 
     // Office stationery and administrative expenses.
@@ -91,11 +117,9 @@ class LocalReceiptParser implements ReceiptAiService {
       'printer ink',
       'envelope',
       "A4 Paper",
-      "Pen"
+      "Pen",
     ],
-
   };
-
 
   ExpenseType? _type(String lower) {
     ExpenseType? best;
@@ -116,8 +140,16 @@ class LocalReceiptParser implements ReceiptAiService {
   double? _amount(String text) {
     final lines = text.split(RegExp(r'[\r\n]+'));
     const keys = [
-      'Total','TOTAL','grand total', 'total amount', 'amount due', 'total', 'jumlah',
-      'amount', 'net','总和',
+      'Total',
+      'TOTAL',
+      'grand total',
+      'total amount',
+      'amount due',
+      'total',
+      'jumlah',
+      'amount',
+      'net',
+      '总和',
     ];
 
     // 1) numbers on / right after a "total"-like line
@@ -125,7 +157,9 @@ class LocalReceiptParser implements ReceiptAiService {
       for (var i = 0; i < lines.length; i++) {
         if (!lines[i].toLowerCase().contains(key)) continue;
         if (lines[i].toLowerCase().contains('subtotal')) continue;
-        final found = _numbersIn('${lines[i]} ${i + 1 < lines.length ? lines[i + 1] : ''}');
+        final found = _numbersIn(
+          '${lines[i]} ${i + 1 < lines.length ? lines[i + 1] : ''}',
+        );
         if (found.isNotEmpty) return found.reduce((a, b) => a > b ? a : b);
       }
     }
@@ -144,15 +178,30 @@ class LocalReceiptParser implements ReceiptAiService {
 
   // ---------- date ----------
   static const _months = {
-    'jan': 1, 'feb': 2, 'mar': 3, 'apr': 4, 'may': 5, 'jun': 6,
-    'jul': 7, 'aug': 8, 'sep': 9, 'oct': 10, 'nov': 11, 'dec': 12,
+    'jan': 1,
+    'feb': 2,
+    'mar': 3,
+    'apr': 4,
+    'may': 5,
+    'jun': 6,
+    'jul': 7,
+    'aug': 8,
+    'sep': 9,
+    'oct': 10,
+    'nov': 11,
+    'dec': 12,
   };
 
   DateTime? _date(String text) {
     // 2026-12-14 or 2026/12/14
-    var m = RegExp(r'\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b').firstMatch(text);
+    var m = RegExp(r'\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b')
+        .firstMatch(text);
     if (m != null) {
-      return _mk(int.parse(m.group(1)!), int.parse(m.group(2)!), int.parse(m.group(3)!));
+      return _mk(
+        int.parse(m.group(1)!),
+        int.parse(m.group(2)!),
+        int.parse(m.group(3)!),
+      );
     }
     // 14/12/2026, 14-12-26
     m = RegExp(r'\b(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})\b').firstMatch(text);
@@ -162,7 +211,8 @@ class LocalReceiptParser implements ReceiptAiService {
       return _mk(y, int.parse(m.group(2)!), int.parse(m.group(1)!));
     }
     // 14 Dec 2026
-    m = RegExp(r'\b(\d{1,2})\s+([A-Za-z]{3})[a-z]*\.?,?\s+(\d{2,4})\b').firstMatch(text);
+    m = RegExp(r'\b(\d{1,2})\s+([A-Za-z]{3})[a-z]*\.?,?\s+(\d{2,4})\b')
+        .firstMatch(text);
     if (m != null) {
       final mon = _months[m.group(2)!.toLowerCase()];
       var y = int.parse(m.group(3)!);

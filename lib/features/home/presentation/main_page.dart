@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,7 +12,7 @@ import 'package:housekeeping_management_system/features/finance/presentation/scr
 
 // This key allows the BottomNavBar to control the nested Navigator.
 final GlobalKey<NavigatorState> moduleNavigatorKey =
-GlobalKey<NavigatorState>();
+    GlobalKey<NavigatorState>();
 
 class MainPage extends ConsumerWidget {
   const MainPage({super.key});
@@ -48,24 +47,18 @@ class MainPage extends ConsumerWidget {
           final builder = AppRoutes.routes[settings.name];
 
           if (builder != null && settings.name != AppRoutes.home) {
-            return MaterialPageRoute(
-              settings: settings,
-              builder: builder,
-            );
+            return MaterialPageRoute(settings: settings, builder: builder);
           }
 
           return MaterialPageRoute(
-            builder: (_) => const Scaffold(
-              body: Center(child: Text('Page not found')),
-            ),
+            builder: (_) =>
+                const Scaffold(body: Center(child: Text('Page not found'))),
           );
         },
       ),
 
       // Keep BottomNavBar outside the nested Navigator.
-      bottomNavigationBar: BottomNavBar(
-        navigatorKey: moduleNavigatorKey,
-      ),
+      bottomNavigationBar: BottomNavBar(navigatorKey: moduleNavigatorKey),
     );
   }
 }
@@ -85,9 +78,6 @@ class MainTabsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final currentIndex = ref.watch(navigationProvider);
 
-    return IndexedStack(
-      index: currentIndex,
-      children: _pages,
-    );
+    return IndexedStack(index: currentIndex, children: _pages);
   }
 }

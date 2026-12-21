@@ -20,8 +20,8 @@ class ExpenseRepository {
   // Convert DateTime into the YYYY-MM-DD format required by Supabase.
   String _day(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-'
-          '${d.month.toString().padLeft(2, '0')}-'
-          '${d.day.toString().padLeft(2, '0')}';
+      '${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
 
   // ---------------------------------------------------------------
   // Fetch expenses for a given month, newest first.
@@ -74,8 +74,9 @@ class ExpenseRepository {
         currentStep = 'Compressing receipt image';
 
         // Compress the original receipt into JPEG format.
-        final compressedReceipt =
-        await ImageCompressionService.compressReceipt(receipt);
+        final compressedReceipt = await ImageCompressionService.compressReceipt(
+          receipt,
+        );
 
         // Print original and compressed image sizes.
         print('Original size: ${receipt.lengthSync()} bytes');
@@ -88,14 +89,16 @@ class ExpenseRepository {
         // Upload the compressed image to Supabase Storage.
         currentStep = 'Uploading compressed receipt image';
 
-        await _client.storage.from(_bucket).upload(
-          path,
-          compressedReceipt,
-          fileOptions: const FileOptions(
-            contentType: 'image/jpeg',
-            upsert: false,
-          ),
-        );
+        await _client.storage
+            .from(_bucket)
+            .upload(
+              path,
+              compressedReceipt,
+              fileOptions: const FileOptions(
+                contentType: 'image/jpeg',
+                upsert: false,
+              ),
+            );
 
         // Mark the upload as successful.
         imageUploaded = true;
@@ -117,13 +120,13 @@ class ExpenseRepository {
 
         // Save receipt number if provided.
         ExpenseColumns.receiptNum:
-        (receiptNumber == null || receiptNumber.trim().isEmpty)
+            (receiptNumber == null || receiptNumber.trim().isEmpty)
             ? null
             : receiptNumber.trim(),
 
         // Save custom expense description.
         ExpenseColumns.description:
-        (description == null || description.trim().isEmpty)
+            (description == null || description.trim().isEmpty)
             ? null
             : description.trim(),
 
@@ -154,7 +157,6 @@ class ExpenseRepository {
     }
   }
 
-
   // ---------------------------------------------------------------
   // Update an existing expense record in Supabase.
   // ---------------------------------------------------------------
@@ -169,28 +171,31 @@ class ExpenseRepository {
     String? receiptImagePath,
   }) async {
     // Update the existing expense record.
-    await _client.from(_table).update({
-      // Update basic expense information.
-      ExpenseColumns.entryMethod: method.dbValue,
-      ExpenseColumns.date: _day(date),
-      ExpenseColumns.type: type.dbValue,
-      ExpenseColumns.amount: amount,
+    await _client
+        .from(_table)
+        .update({
+          // Update basic expense information.
+          ExpenseColumns.entryMethod: method.dbValue,
+          ExpenseColumns.date: _day(date),
+          ExpenseColumns.type: type.dbValue,
+          ExpenseColumns.amount: amount,
 
-      // Update receipt number.
-      ExpenseColumns.receiptNum:
-      (receiptNumber == null || receiptNumber.trim().isEmpty)
-          ? null
-          : receiptNumber.trim(),
+          // Update receipt number.
+          ExpenseColumns.receiptNum:
+              (receiptNumber == null || receiptNumber.trim().isEmpty)
+              ? null
+              : receiptNumber.trim(),
 
-      // Save or clear the custom expense description.
-      ExpenseColumns.description:
-      (description == null || description.trim().isEmpty)
-          ? null
-          : description.trim(),
+          // Save or clear the custom expense description.
+          ExpenseColumns.description:
+              (description == null || description.trim().isEmpty)
+              ? null
+              : description.trim(),
 
-      // Keep the existing receipt image path.
-      ExpenseColumns.receiptImage: receiptImagePath,
-    }).eq(ExpenseColumns.id, id);
+          // Keep the existing receipt image path.
+          ExpenseColumns.receiptImage: receiptImagePath,
+        })
+        .eq(ExpenseColumns.id, id);
   }
 
   // ---------------------------------------------------------------
@@ -205,14 +210,10 @@ class ExpenseRepository {
         .maybeSingle();
 
     // Get the stored receipt image path.
-    final receiptPath =
-    row?[ExpenseColumns.receiptImage] as String?;
+    final receiptPath = row?[ExpenseColumns.receiptImage] as String?;
 
     // Delete the expense record from the database.
-    await _client
-        .from(_table)
-        .delete()
-        .eq(ExpenseColumns.id, id);
+    await _client.from(_table).delete().eq(ExpenseColumns.id, id);
 
     // Remove the receipt image from Supabase Storage if it exists.
     if (receiptPath != null && receiptPath.isNotEmpty) {

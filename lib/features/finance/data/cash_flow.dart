@@ -45,8 +45,6 @@ class ExpenseRow {
   final String? receiptImage;
 }
 
-
-
 class SalaryRow {
   const SalaryRow({
     required this.month,
@@ -139,18 +137,20 @@ class YearData {
   /// Income lines = one per payment; expense lines = one per expense record.
   List<DayGroup> dailyGroups(int month) {
     final days = <int, DayGroup>{};
-    DayGroup groupOf(DateTime d) =>
-        days.putIfAbsent(d.day, () => DayGroup(DateTime(d.year, d.month, d.day)));
+    DayGroup groupOf(DateTime d) => days.putIfAbsent(
+      d.day,
+      () => DayGroup(DateTime(d.year, d.month, d.day)),
+    );
 
     // Group income records by day and payment ID.
     final perPayment = <int, Map<int, double>>{};
 
-// Store customer names using payment IDs.
+    // Store customer names using payment IDs.
     final customerNameByPaymentId = <int, String>{};
 
     // Only include income records belonging to this year and month.
     for (final r in income.where(
-          (r) => r.date.year == year && r.date.month == month,
+      (r) => r.date.year == year && r.date.month == month,
     )) {
       final byPay = perPayment.putIfAbsent(r.date.day, () => {});
 
@@ -163,14 +163,13 @@ class YearData {
       groupOf(r.date);
     }
 
-// Generate one income entry for each payment.
+    // Generate one income entry for each payment.
     perPayment.forEach((day, byPay) {
       final g = days[day]!;
 
       byPay.forEach((pid, amount) {
         // Retrieve the customer name for this payment.
-        final customerName =
-            customerNameByPaymentId[pid] ?? 'Customer';
+        final customerName = customerNameByPaymentId[pid] ?? 'Customer';
 
         g.entries.add(
           DayEntry(
@@ -186,7 +185,7 @@ class YearData {
 
     // Only include expense records belonging to this year and month.
     for (final r in expenses.where(
-          (r) => r.date.year == year && r.date.month == month,
+      (r) => r.date.year == year && r.date.month == month,
     )) {
       final no = r.receiptNumber;
       // Add the complete expense record to the daily list.
@@ -201,8 +200,7 @@ class YearData {
       );
     }
 
-    final list = days.values.toList()
-      ..sort((a, b) => b.date.compareTo(a.date));
+    final list = days.values.toList()..sort((a, b) => b.date.compareTo(a.date));
     return list;
   }
 

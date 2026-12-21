@@ -20,10 +20,10 @@ class ReceiptExtraction {
   final String source;
 
   List<String> get missingFields => [
-        if (type == null) 'expense type',
-        if (amount == null) 'amount',
-        if (date == null) 'date',
-      ];
+    if (type == null) 'expense type',
+    if (amount == null) 'amount',
+    if (date == null) 'date',
+  ];
 
   bool get isComplete => missingFields.isEmpty;
 }

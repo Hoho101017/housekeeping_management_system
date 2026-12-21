@@ -19,7 +19,6 @@ const Color _greyText = Color(0xFF757B91);
 const Color _alertText = Color(0xFFB3261E);
 const Color _alertBackground = Color(0xFFFDECEA);
 
-
 /* Worker Workload: how many hours each worker has completed and has 
    scheduled in the chosen day, week or month*/
 class WorkerWorkloadPage extends ConsumerWidget {
@@ -186,7 +185,7 @@ class _PeriodCard extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 8),
-      // Date navigation row with Today button.
+          // Date navigation row with Today button.
           // Date navigation row.
           Row(
             children: [
@@ -267,8 +266,7 @@ class _PeriodCard extends ConsumerWidget {
             ),
         ],
       ),
-    );      // Close _WhiteCard
-
+    ); // Close _WhiteCard
   }
 }
 // sort and filter card

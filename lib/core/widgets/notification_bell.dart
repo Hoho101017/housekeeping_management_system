@@ -9,18 +9,11 @@ class NotificationBell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final unread = ref.watch(
-      notificationProvider.select((s) => s.unreadCount),
-    );
+    final unread = ref.watch(notificationProvider.select((s) => s.unreadCount));
 
     return IconButton(
-      tooltip: unread == 0
-          ? 'Notifications'
-          : '$unread unread notifications',
-      onPressed: () => Navigator.pushNamed(
-        context,
-        AppRoutes.notifications,
-      ),
+      tooltip: unread == 0 ? 'Notifications' : '$unread unread notifications',
+      onPressed: () => Navigator.pushNamed(context, AppRoutes.notifications),
       icon: Badge(
         isLabelVisible: unread > 0,
         backgroundColor: Colors.red,

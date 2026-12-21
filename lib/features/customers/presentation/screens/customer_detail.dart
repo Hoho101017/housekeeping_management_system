@@ -428,11 +428,13 @@ class _CustomerProfileDetailsPageState
         _isScheduleProcessing = false;
       });
 
-      final messages = e.unavailableDates.map((date) {
-        return '${date.day.toString().padLeft(2, '0')}/'
-            '${date.month.toString().padLeft(2, '0')}/'
-            '${date.year}';
-      }).join('\n');
+      final messages = e.unavailableDates
+          .map((date) {
+            return '${date.day.toString().padLeft(2, '0')}/'
+                '${date.month.toString().padLeft(2, '0')}/'
+                '${date.year}';
+          })
+          .join('\n');
 
       await showDialog(
         context: context,
@@ -440,10 +442,10 @@ class _CustomerProfileDetailsPageState
           title: const Text('No Available Workers'),
           content: Text(
             'Auto scheduling cannot be activated because '
-                'no active workers are available for the following dates '
-                'during ${e.requestedServiceTime}:\n\n'
-                '$messages\n\n'
-                'Please review the worker assignments before trying again.',
+            'no active workers are available for the following dates '
+            'during ${e.requestedServiceTime}:\n\n'
+            '$messages\n\n'
+            'Please review the worker assignments before trying again.',
           ),
           actions: [
             TextButton(

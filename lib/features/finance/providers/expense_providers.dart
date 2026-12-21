@@ -19,8 +19,9 @@ class SelectedMonthNotifier extends Notifier<DateTime> {
   void set(DateTime month) => state = DateTime(month.year, month.month);
 }
 
-final selectedMonthProvider =
-    NotifierProvider<SelectedMonthNotifier, DateTime>(SelectedMonthNotifier.new);
+final selectedMonthProvider = NotifierProvider<SelectedMonthNotifier, DateTime>(
+  SelectedMonthNotifier.new,
+);
 
 final expensesProvider = FutureProvider<List<Expense>>((ref) {
   final month = ref.watch(selectedMonthProvider);

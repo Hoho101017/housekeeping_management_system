@@ -8,7 +8,6 @@ import 'package:housekeeping_management_system/features/finance/data/expense_typ
 import 'package:housekeeping_management_system/features/finance/providers/expense_providers.dart';
 import 'package:housekeeping_management_system/features/finance/presentation/widgets/expense_details_sheet.dart';
 
-
 /// Past expense records (opened from the list icon on the Expenses screen).
 class ExpenseRecordsPage extends ConsumerWidget {
   const ExpenseRecordsPage({super.key});
@@ -63,9 +62,8 @@ class ExpenseRecordsPage extends ConsumerWidget {
           Expanded(
             child: expenses.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => _ErrorView(
-                onRetry: () => ref.invalidate(expensesProvider),
-              ),
+              error: (e, _) =>
+                  _ErrorView(onRetry: () => ref.invalidate(expensesProvider)),
               data: (list) => RefreshIndicator(
                 onRefresh: () async => ref.refresh(expensesProvider.future),
                 child: _buildList(context, list),
@@ -132,7 +130,13 @@ class _MonthBar extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          IconButton(onPressed: onPrev, icon: const Icon(Icons.chevron_left, color: AppColors.primaryIndigo)),
+          IconButton(
+            onPressed: onPrev,
+            icon: const Icon(
+              Icons.chevron_left,
+              color: AppColors.primaryIndigo,
+            ),
+          ),
           InkWell(
             borderRadius: BorderRadius.circular(8),
             onTap: onTapLabel,
@@ -148,7 +152,13 @@ class _MonthBar extends StatelessWidget {
               ),
             ),
           ),
-          IconButton(onPressed: onNext, icon: const Icon(Icons.chevron_right, color: AppColors.primaryIndigo)),
+          IconButton(
+            onPressed: onNext,
+            icon: const Icon(
+              Icons.chevron_right,
+              color: AppColors.primaryIndigo,
+            ),
+          ),
         ],
       ),
     );
@@ -317,7 +327,11 @@ class _ErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.cloud_off, size: 48, color: ExpenseRecordsPage._greyText),
+            const Icon(
+              Icons.cloud_off,
+              size: 48,
+              color: ExpenseRecordsPage._greyText,
+            ),
             const SizedBox(height: 12),
             const Text(
               'Could not load expenses.\nCheck your internet connection and try again.',

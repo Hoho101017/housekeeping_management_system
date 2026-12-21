@@ -1,4 +1,3 @@
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:housekeeping_management_system/core/themes/app_theme.dart';
 import 'package:intl/intl.dart';
@@ -16,9 +15,7 @@ void showExpenseDetails(BuildContext context, Expense expense) {
     isScrollControlled: true,
     backgroundColor: Colors.white,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(
-        top: Radius.circular(24),
-      ),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
     builder: (_) => _DetailsSheet(expense: expense),
   );
@@ -30,10 +27,7 @@ class _DetailsSheet extends ConsumerWidget {
   final Expense expense;
 
   // Open the existing expense form in Edit Mode.
-  Future<void> _editExpense(
-      BuildContext context,
-      WidgetRef ref,
-      ) async {
+  Future<void> _editExpense(BuildContext context, WidgetRef ref) async {
     // Keep the Navigator before navigating.
     final navigator = Navigator.of(context);
 
@@ -58,17 +52,14 @@ class _DetailsSheet extends ConsumerWidget {
   }
 
   // Ask for confirmation before deleting an expense.
-  Future<void> _deleteExpense(
-      BuildContext context,
-      WidgetRef ref,
-      ) async {
+  Future<void> _deleteExpense(BuildContext context, WidgetRef ref) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Delete Expense?'),
         content: const Text(
           'Are you sure you want to delete this expense? '
-              'This action cannot be undone.',
+          'This action cannot be undone.',
         ),
         actions: [
           // Cancel deletion.
@@ -79,9 +70,7 @@ class _DetailsSheet extends ConsumerWidget {
 
           // Confirm deletion.
           FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Colors.red,
-            ),
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
             onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text('Delete'),
           ),
@@ -105,19 +94,15 @@ class _DetailsSheet extends ConsumerWidget {
 
       // Show success message.
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Expense deleted successfully.'),
-        ),
+        const SnackBar(content: Text('Expense deleted successfully.')),
       );
     } catch (e) {
       if (!context.mounted) return;
 
       // Show an error if deletion fails.
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Could not delete expense: $e'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Could not delete expense: $e')));
     }
   }
 
@@ -132,17 +117,13 @@ class _DetailsSheet extends ConsumerWidget {
             width: 110,
             child: Text(
               label,
-              style: const TextStyle(
-                color: Color(0xFF757B91),
-              ),
+              style: const TextStyle(color: Color(0xFF757B91)),
             ),
           ),
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
         ],
@@ -165,10 +146,7 @@ class _DetailsSheet extends ConsumerWidget {
             // Display expense category and Edit/Delete actions.
             Row(
               children: [
-                Icon(
-                  expense.type.icon,
-                  color: AppColors.primaryIndigo,
-                ),
+                Icon(expense.type.icon, color: AppColors.primaryIndigo),
                 const SizedBox(width: 10),
 
                 // Expense category.
@@ -195,10 +173,7 @@ class _DetailsSheet extends ConsumerWidget {
                 // Delete existing expense.
                 IconButton(
                   tooltip: 'Delete expense',
-                  icon: const Icon(
-                    Icons.delete_outline,
-                    color: Colors.red,
-                  ),
+                  icon: const Icon(Icons.delete_outline, color: Colors.red),
                   onPressed: () => _deleteExpense(context, ref),
                 ),
               ],
@@ -212,10 +187,7 @@ class _DetailsSheet extends ConsumerWidget {
               'RM ${NumberFormat('#,##0.00').format(expense.amount)}',
             ),
 
-            _row(
-              'Date',
-              DateFormat('d MMMM yyyy').format(expense.date),
-            ),
+            _row('Date', DateFormat('d MMMM yyyy').format(expense.date)),
 
             _row(
               'Entered by',
@@ -227,41 +199,29 @@ class _DetailsSheet extends ConsumerWidget {
             // Display custom description when available.
             if (expense.description != null &&
                 expense.description!.trim().isNotEmpty)
-              _row(
-                'Description',
-                expense.description!,
-              ),
+              _row('Description', expense.description!),
 
             // Display receipt number when available.
             if (expense.receiptNumber != null &&
                 expense.receiptNumber!.trim().isNotEmpty)
-              _row(
-                'Receipt no.',
-                expense.receiptNumber!,
-              ),
+              _row('Receipt no.', expense.receiptNumber!),
 
             // Display the stored receipt image.
             if (path != null && path.isNotEmpty) ...[
               const SizedBox(height: 12),
 
               FutureBuilder<String>(
-                future: ref
-                    .read(expenseRepositoryProvider)
-                    .receiptUrl(path),
+                future: ref.read(expenseRepositoryProvider).receiptUrl(path),
                 builder: (context, snap) {
                   if (snap.connectionState != ConnectionState.done) {
                     return const SizedBox(
                       height: 120,
-                      child: Center(
-                        child: CircularProgressIndicator(),
-                      ),
+                      child: Center(child: CircularProgressIndicator()),
                     );
                   }
 
                   if (snap.hasError || snap.data == null) {
-                    return const Text(
-                      'Receipt image could not be loaded.',
-                    );
+                    return const Text('Receipt image could not be loaded.');
                   }
 
                   return ClipRRect(
@@ -269,9 +229,8 @@ class _DetailsSheet extends ConsumerWidget {
                     child: Image.network(
                       snap.data!,
                       fit: BoxFit.contain,
-                      errorBuilder: (_, _, _) => const Text(
-                        'Receipt image could not be loaded.',
-                      ),
+                      errorBuilder: (_, _, _) =>
+                          const Text('Receipt image could not be loaded.'),
                     ),
                   );
                 },

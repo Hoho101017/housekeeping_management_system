@@ -21,9 +21,7 @@ final receiptAiServiceProvider = Provider<ReceiptAiService>((ref) {
   if (AiConfig.useSupabaseEdgeFunction) {
     print('AI SERVICE: SupabaseReceiptAiService');
 
-    return SupabaseReceiptAiService(
-      Supabase.instance.client,
-    );
+    return SupabaseReceiptAiService(Supabase.instance.client);
   }
 
   print('AI SERVICE: LocalReceiptParser');

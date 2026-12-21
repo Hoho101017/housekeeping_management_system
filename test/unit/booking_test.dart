@@ -2,23 +2,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:housekeeping_management_system/features/bookings/data/booking.dart';
 
 Map<String, dynamic> _row({Object? assignment}) => {
-      'Booking_ID': 7,
-      'Customer_ID': 3,
-      'Payment_ID': 9,
-      'Service_Date': '2026-12-21',
-      'Service_Time': '08:00-12:00',
-      'Service_Price': 80,
-      'Service_Address': 'Taman A',
-      'Additional_Notes': null,
-      'Customer': {'Customer_Name': 'Winnie', 'Customer_Phone': '012'},
-      'Payment': {'Payment_Status': 'Paid'},
-      'Assignment': assignment,
-    };
+  'Booking_ID': 7,
+  'Customer_ID': 3,
+  'Payment_ID': 9,
+  'Service_Date': '2026-12-21',
+  'Service_Time': '08:00-12:00',
+  'Service_Price': 80,
+  'Service_Address': 'Taman A',
+  'Additional_Notes': null,
+  'Customer': {'Customer_Name': 'Winnie', 'Customer_Phone': '012'},
+  'Payment': {'Payment_Status': 'Paid'},
+  'Assignment': assignment,
+};
 
 Map<String, dynamic> _assign(int id, String name, String type) => {
-      'Worker_ID': id,
-      'Worker': {'Worker_Name': name, 'Worker_Type': type},
-    };
+  'Worker_ID': id,
+  'Worker': {'Worker_Name': name, 'Worker_Type': type},
+};
 
 void main() {
   group('Booking.fromMap', () {
@@ -34,10 +34,14 @@ void main() {
     });
 
     test('keeps only Maid workers', () {
-      final booking = Booking.fromMap(_row(assignment: [
-        _assign(1, 'Olly', 'Maid'),
-        _assign(2, 'Brody', 'Driver'),
-      ]));
+      final booking = Booking.fromMap(
+        _row(
+          assignment: [
+            _assign(1, 'Olly', 'Maid'),
+            _assign(2, 'Brody', 'Driver'),
+          ],
+        ),
+      );
 
       expect(booking.workerIds, [1]);
       expect(booking.workerNames, ['Olly']);
@@ -53,7 +57,9 @@ void main() {
     });
 
     test('falls back to empty values when joins are missing', () {
-      final row = _row()..remove('Customer')..remove('Payment');
+      final row = _row()
+        ..remove('Customer')
+        ..remove('Payment');
       final booking = Booking.fromMap(row);
 
       expect(booking.workerIds, isEmpty);
@@ -70,10 +76,11 @@ void main() {
     });
 
     test('joins several worker names with commas', () {
-      final booking = Booking.fromMap(_row(assignment: [
-        _assign(1, 'Olly', 'Maid'),
-        _assign(2, 'Tina', 'Maid'),
-      ]));
+      final booking = Booking.fromMap(
+        _row(
+          assignment: [_assign(1, 'Olly', 'Maid'), _assign(2, 'Tina', 'Maid')],
+        ),
+      );
 
       expect(booking.workerNamesDisplay, 'Olly, Tina');
     });

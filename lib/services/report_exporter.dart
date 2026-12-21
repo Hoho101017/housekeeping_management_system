@@ -11,7 +11,6 @@ import 'package:pdf/pdf.dart' as pdf;
 import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
-
 import 'package:housekeeping_management_system/features/finance/data/cash_flow.dart';
 
 /// Builds the monthly statement (PDF, FR-14) and the Excel export (FR-15),
@@ -36,11 +35,11 @@ class ReportExporter {
   // ------------------------------------------------------------ PDF
   // Generate a daily, monthly or annual cash flow statement.
   static Future<Uint8List> buildStatementPdf(
-      YearData d,
-      int month, {
-        bool annual = false,
-        DateTime? day,
-      }) async {
+    YearData d,
+    int month, {
+    bool annual = false,
+    DateTime? day,
+  }) async {
     // If a specific day is provided, generate the Daily PDF.
     if (day != null) {
       return _buildDailyStatementPdf(d, day);
@@ -81,7 +80,13 @@ class ReportExporter {
       ),
     );
 
-    pw.Widget row4(String a, String b, String c, String e, {bool bold = false}) {
+    pw.Widget row4(
+      String a,
+      String b,
+      String c,
+      String e, {
+      bool bold = false,
+    }) {
       final st = pw.TextStyle(
         fontSize: 10,
         fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,
@@ -108,7 +113,9 @@ class ReportExporter {
         margin: const pw.EdgeInsets.all(32),
         build: (_) => [
           pw.Text(
-            annual ? 'Annual Cash Flow Statement' : 'Monthly Cash Flow Statement',
+            annual
+                ? 'Annual Cash Flow Statement'
+                : 'Monthly Cash Flow Statement',
             style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 4),
@@ -164,25 +171,27 @@ class ReportExporter {
           pw.SizedBox(height: 16),
           pw.Text(
             'Generated on ${DateFormat('d MMM yyyy').format(DateTime.now())}',
-            style: const pw.TextStyle(fontSize: 9, color: pdf.PdfColors.grey700),
+            style: const pw.TextStyle(
+              fontSize: 9,
+              color: pdf.PdfColors.grey700,
+            ),
           ),
         ],
       ),
     );
     return doc.save();
   }
+
   // ------------------------------------------------------------
-// DAILY PDF
-// Generates a statement containing transactions from ONE selected day.
+  // DAILY PDF
+  // Generates a statement containing transactions from ONE selected day.
   static Future<Uint8List> _buildDailyStatementPdf(
-      YearData d,
-      DateTime selectedDay,
-      ) async {
+    YearData d,
+    DateTime selectedDay,
+  ) async {
     // Compare calendar dates without considering the time component.
     bool isSameDay(DateTime a, DateTime b) {
-      return a.year == b.year &&
-          a.month == b.month &&
-          a.day == b.day;
+      return a.year == b.year && a.month == b.month && a.day == b.day;
     }
 
     // Retrieve only income records from the selected day.
@@ -196,14 +205,11 @@ class ReportExporter {
         .toList();
 
     // Calculate the selected day's financial totals.
-    final totalIncome = dailyIncome.fold<double>(
-      0,
-          (sum, r) => sum + r.amount,
-    );
+    final totalIncome = dailyIncome.fold<double>(0, (sum, r) => sum + r.amount);
 
     final totalExpenses = dailyExpenses.fold<double>(
       0,
-          (sum, r) => sum + r.amount,
+      (sum, r) => sum + r.amount,
     );
 
     final net = totalIncome - totalExpenses;
@@ -212,11 +218,7 @@ class ReportExporter {
     final doc = pw.Document();
 
     // Reusable PDF row for displaying labels and amounts.
-    pw.Widget line(
-        String label,
-        String value, {
-          bool bold = false,
-        }) {
+    pw.Widget line(String label, String value, {bool bold = false}) {
       return pw.Padding(
         padding: const pw.EdgeInsets.symmetric(vertical: 4),
         child: pw.Row(
@@ -226,18 +228,14 @@ class ReportExporter {
               child: pw.Text(
                 label,
                 style: pw.TextStyle(
-                  fontWeight: bold
-                      ? pw.FontWeight.bold
-                      : pw.FontWeight.normal,
+                  fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,
                 ),
               ),
             ),
             pw.Text(
               value,
               style: pw.TextStyle(
-                fontWeight: bold
-                    ? pw.FontWeight.bold
-                    : pw.FontWeight.normal,
+                fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,
               ),
             ),
           ],
@@ -251,10 +249,7 @@ class ReportExporter {
         padding: const pw.EdgeInsets.only(top: 14, bottom: 6),
         child: pw.Text(
           title,
-          style: pw.TextStyle(
-            fontSize: 13,
-            fontWeight: pw.FontWeight.bold,
-          ),
+          style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold),
         ),
       );
     }
@@ -267,10 +262,7 @@ class ReportExporter {
           // Document title and selected date.
           pw.Text(
             'Daily Cash Flow Statement',
-            style: pw.TextStyle(
-              fontSize: 20,
-              fontWeight: pw.FontWeight.bold,
-            ),
+            style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 4),
           pw.Text(DateFormat('EEEE, d MMMM yyyy').format(selectedDay)),
@@ -279,28 +271,19 @@ class ReportExporter {
           // Income transactions for the selected day.
           heading('Income'),
 
-          if (dailyIncome.isEmpty)
-            line('No income recorded', rm(0)),
+          if (dailyIncome.isEmpty) line('No income recorded', rm(0)),
 
           for (final r in dailyIncome)
-            line(
-              'Payment #${r.paymentId} · ${r.customerName}',
-              rm(r.amount),
-            ),
+            line('Payment #${r.paymentId} · ${r.customerName}', rm(r.amount)),
 
-          line(
-            'Total Income',
-            rm(totalIncome),
-            bold: true,
-          ),
+          line('Total Income', rm(totalIncome), bold: true),
 
           pw.Divider(),
 
           // Business expense transactions for the selected day.
           heading('Business Expenses'),
 
-          if (dailyExpenses.isEmpty)
-            line('No expenses recorded', rm(0)),
+          if (dailyExpenses.isEmpty) line('No expenses recorded', rm(0)),
 
           for (final r in dailyExpenses)
             line(
@@ -310,11 +293,7 @@ class ReportExporter {
               rm(r.amount),
             ),
 
-          line(
-            'Total Expenses',
-            rm(totalExpenses),
-            bold: true,
-          ),
+          line('Total Expenses', rm(totalExpenses), bold: true),
 
           pw.SizedBox(height: 12),
 
@@ -322,9 +301,7 @@ class ReportExporter {
           pw.Container(
             padding: const pw.EdgeInsets.all(10),
             decoration: pw.BoxDecoration(
-              color: isProfit
-                  ? pdf.PdfColors.green100
-                  : pdf.PdfColors.red100,
+              color: isProfit ? pdf.PdfColors.green100 : pdf.PdfColors.red100,
               borderRadius: pw.BorderRadius.circular(6),
             ),
             child: line(
@@ -350,14 +327,15 @@ class ReportExporter {
 
     return doc.save();
   }
+
   // ---------------------------------------------------------- Excel
   // Generates financial records and optionally embeds receipt photos.
   static Future<List<int>> buildExcel(
-      YearData d,
-      int month, {
-        bool annual = false,
-        bool includePhotos = false,
-      }) async {
+    YearData d,
+    int month, {
+    bool annual = false,
+    bool includePhotos = false,
+  }) async {
     // Select the monthly or annual financial totals.
     final m = annual ? d.yearTotals : d.months[month - 1];
     final day = DateFormat('yyyy-MM-dd');
@@ -370,8 +348,7 @@ class ReportExporter {
     try {
       // Create the remaining financial worksheets.
       final incomeSheet = workbook.worksheets.addWithName('Income');
-      final expenseSheet =
-      workbook.worksheets.addWithName('Business Expenses');
+      final expenseSheet = workbook.worksheets.addWithName('Business Expenses');
       final salarySheet = workbook.worksheets.addWithName('Salaries');
 
       // Create the receipt worksheet only when photos are requested.
@@ -380,12 +357,16 @@ class ReportExporter {
           : null;
 
       // Set up the Summary worksheet.
-      summary.getRangeByName('A1').setText(
-        annual ? 'Annual Cash Flow Statement' : 'Monthly Cash Flow Statement',
-      );
-      summary.getRangeByName('B1').setText(
-        annual ? '${d.year}' : _monthName(d.year, month),
-      );
+      summary
+          .getRangeByName('A1')
+          .setText(
+            annual
+                ? 'Annual Cash Flow Statement'
+                : 'Monthly Cash Flow Statement',
+          );
+      summary
+          .getRangeByName('B1')
+          .setText(annual ? '${d.year}' : _monthName(d.year, month));
 
       summary.getRangeByName('A3').setText('Total Income');
       summary.getRangeByName('B3').setNumber(m.income);
@@ -403,9 +384,9 @@ class ReportExporter {
       summary.getRangeByIndex(summaryRow, 2).setNumber(m.expenses);
       summaryRow++;
 
-      summary.getRangeByIndex(summaryRow, 1).setText(
-        m.net >= 0 ? 'Net Profit' : 'Net Deficit',
-      );
+      summary
+          .getRangeByIndex(summaryRow, 1)
+          .setText(m.net >= 0 ? 'Net Profit' : 'Net Deficit');
       summary.getRangeByIndex(summaryRow, 2).setNumber(m.net);
 
       // Set up the Income worksheet.
@@ -415,12 +396,10 @@ class ReportExporter {
 
       var incomeRow = 2;
 
-      for (final r in d.income.where(
-            (r) => annual || r.date.month == month,
-      )) {
-        incomeSheet.getRangeByIndex(incomeRow, 1).setNumber(
-          r.paymentId.toDouble(),
-        );
+      for (final r in d.income.where((r) => annual || r.date.month == month)) {
+        incomeSheet
+            .getRangeByIndex(incomeRow, 1)
+            .setNumber(r.paymentId.toDouble());
         incomeSheet.getRangeByIndex(incomeRow, 2).setText(day.format(r.date));
         incomeSheet.getRangeByIndex(incomeRow, 3).setNumber(r.amount);
         incomeRow++;
@@ -439,9 +418,11 @@ class ReportExporter {
       // Prepare the Receipt Photos worksheet.
       if (photoSheet != null) {
         photoSheet.getRangeByName('A1').setText('Receipt Photos');
-        photoSheet.getRangeByName('A2').setText(
-          'Click a thumbnail in Business Expenses to jump to its original image.',
-        );
+        photoSheet
+            .getRangeByName('A2')
+            .setText(
+              'Click a thumbnail in Business Expenses to jump to its original image.',
+            );
         photoSheet.setColumnWidthInPixels(1, 400);
       }
 
@@ -450,15 +431,13 @@ class ReportExporter {
 
       // Export expense records and optionally download their receipt images.
       for (final r in d.expenses.where(
-            (r) => annual || r.date.month == month,
+        (r) => annual || r.date.month == month,
       )) {
-        expenseSheet.getRangeByIndex(expenseRow, 1).setText(
-          day.format(r.date),
-        );
+        expenseSheet.getRangeByIndex(expenseRow, 1).setText(day.format(r.date));
         expenseSheet.getRangeByIndex(expenseRow, 2).setText(r.typeLabel);
-        expenseSheet.getRangeByIndex(expenseRow, 3).setText(
-          r.receiptNumber ?? '',
-        );
+        expenseSheet
+            .getRangeByIndex(expenseRow, 3)
+            .setText(r.receiptNumber ?? '');
         expenseSheet.getRangeByIndex(expenseRow, 4).setNumber(r.amount);
 
         if (includePhotos && photoSheet != null) {
@@ -472,12 +451,14 @@ class ReportExporter {
                   .download(imagePath);
 
               // Add the original receipt to the Receipt Photos worksheet.
-              photoSheet.getRangeByIndex(photoRow, 1).setText(
-                'Expense ID: ${r.id} | '
+              photoSheet
+                  .getRangeByIndex(photoRow, 1)
+                  .setText(
+                    'Expense ID: ${r.id} | '
                     '${r.typeLabel} | '
                     '${day.format(r.date)} | '
                     'RM ${r.amount.toStringAsFixed(2)}',
-              );
+                  );
 
               final fullPicture = photoSheet.pictures.addStream(
                 photoRow + 1,
@@ -517,14 +498,14 @@ class ReportExporter {
               photoRow += 20;
             } catch (e) {
               // Keep the financial record even if its image cannot be loaded.
-              expenseSheet.getRangeByIndex(expenseRow, 5).setText(
-                'Image unavailable',
-              );
+              expenseSheet
+                  .getRangeByIndex(expenseRow, 5)
+                  .setText('Image unavailable');
             }
           } else {
-            expenseSheet.getRangeByIndex(expenseRow, 5).setText(
-              'No receipt image',
-            );
+            expenseSheet
+                .getRangeByIndex(expenseRow, 5)
+                .setText('No receipt image');
           }
         }
 
@@ -538,17 +519,13 @@ class ReportExporter {
 
       var salaryRow = 2;
 
-      for (final r in d.salaries.where(
-            (r) => annual || r.month == month,
-      )) {
+      for (final r in d.salaries.where((r) => annual || r.month == month)) {
         // Convert integer values to double for setNumber().
-        salarySheet.getRangeByIndex(salaryRow, 1).setNumber(
-          r.workerId.toDouble(),
-        );
+        salarySheet
+            .getRangeByIndex(salaryRow, 1)
+            .setNumber(r.workerId.toDouble());
 
-        salarySheet.getRangeByIndex(salaryRow, 2).setNumber(
-          r.jobs.toDouble(),
-        );
+        salarySheet.getRangeByIndex(salaryRow, 2).setNumber(r.jobs.toDouble());
         salarySheet.getRangeByIndex(salaryRow, 3).setNumber(r.total);
         salaryRow++;
       }
@@ -559,9 +536,7 @@ class ReportExporter {
 
         monthlySheet.getRangeByIndex(1, 1).setText('Month');
         monthlySheet.getRangeByIndex(1, 2).setText('Income (RM)');
-        monthlySheet.getRangeByIndex(1, 3).setText(
-          'Business Expenses (RM)',
-        );
+        monthlySheet.getRangeByIndex(1, 3).setText('Business Expenses (RM)');
         monthlySheet.getRangeByIndex(1, 4).setText('Salaries (RM)');
         monthlySheet.getRangeByIndex(1, 5).setText('Net (RM)');
 
@@ -569,13 +544,11 @@ class ReportExporter {
           final x = d.months[i];
           final row = i + 2;
 
-          monthlySheet.getRangeByIndex(row, 1).setText(
-            DateFormat('MMMM').format(DateTime(d.year, i + 1)),
-          );
+          monthlySheet
+              .getRangeByIndex(row, 1)
+              .setText(DateFormat('MMMM').format(DateTime(d.year, i + 1)));
           monthlySheet.getRangeByIndex(row, 2).setNumber(x.income);
-          monthlySheet.getRangeByIndex(row, 3).setNumber(
-            x.businessExpenses,
-          );
+          monthlySheet.getRangeByIndex(row, 3).setNumber(x.businessExpenses);
           monthlySheet.getRangeByIndex(row, 4).setNumber(x.salary);
           monthlySheet.getRangeByIndex(row, 5).setNumber(x.net);
         }

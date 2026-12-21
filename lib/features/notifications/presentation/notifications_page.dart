@@ -31,7 +31,10 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Notifications',style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),),
+        title: const Text(
+          'Notifications',
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        ),
         actions: [
           TextButton(
             onPressed: state.unreadCount == 0 ? null : notifier.markAllRead,

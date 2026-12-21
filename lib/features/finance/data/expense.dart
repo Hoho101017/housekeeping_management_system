@@ -1,4 +1,3 @@
-
 import 'package:housekeeping_management_system/features/finance/data/expense_columns.dart';
 import 'package:housekeeping_management_system/features/finance/data/expense_type.dart';
 
@@ -26,17 +25,14 @@ class Expense {
   // Custom description for Others.
   final String? description;
 
-
-// Convert a Supabase database row into an Expense object.
+  // Convert a Supabase database row into an Expense object.
   factory Expense.fromMap(Map<String, dynamic> m) {
     // Read and validate the expense category.
     final typeValue = m[ExpenseColumns.type] as String?;
     final expenseType = ExpenseType.fromDb(typeValue);
 
     if (expenseType == null) {
-      throw FormatException(
-        'Unknown expense type from database: $typeValue',
-      );
+      throw FormatException('Unknown expense type from database: $typeValue');
     }
 
     return Expense(
@@ -47,9 +43,7 @@ class Expense {
       date: DateTime.parse(m[ExpenseColumns.date] as String),
 
       // Read the entry method.
-      entryMethod: EntryMethod.fromDb(
-        m[ExpenseColumns.entryMethod] as String?,
-      ),
+      entryMethod: EntryMethod.fromDb(m[ExpenseColumns.entryMethod] as String?),
 
       // Read optional receipt information.
       receiptNumber: m[ExpenseColumns.receiptNum] as String?,
@@ -60,4 +54,3 @@ class Expense {
     );
   }
 }
-

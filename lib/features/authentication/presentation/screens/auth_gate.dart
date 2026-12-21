@@ -36,7 +36,7 @@ class AuthGate extends ConsumerWidget {
 
     return session.when(
       loading: () => const AuthLoading(),
-      error: (_, __) => const _SignedOutGate(),
+      error: (_, _) => const _SignedOutGate(),
       data: (s) => s == null
           ? const _SignedOutGate()
           : _AdminGate(userId: s.user.id, signedInBuilder: signedInBuilder),
@@ -66,7 +66,7 @@ class _SignedOutGateState extends ConsumerState<_SignedOutGate> {
 
     return adminExists.when(
       loading: () => const AuthLoading(),
-      error: (_, __) => AuthMessageView(
+      error: (_, _) => AuthMessageView(
         icon: Icons.cloud_off_rounded,
         message: 'Could not reach the server.',
         actionLabel: 'Retry',
@@ -100,7 +100,7 @@ class _AdminGate extends ConsumerWidget {
 
     return isAdmin.when(
       loading: () => const AuthLoading(),
-      error: (_, __) => AuthMessageView(
+      error: (_, _) => AuthMessageView(
         icon: Icons.cloud_off_rounded,
         message: 'Could not check your account.',
         actionLabel: 'Retry',

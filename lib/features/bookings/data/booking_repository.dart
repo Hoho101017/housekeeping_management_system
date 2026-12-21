@@ -63,9 +63,7 @@ class BookingRepository {
   Future<List<Map<String, dynamic>>> getWorkers() async {
     final response = await _supabase
         .from('Worker')
-        .select(
-      'Worker_ID, Worker_Name, Worker_Phone, Worker_Type, Is_Active',
-    )
+        .select('Worker_ID, Worker_Name, Worker_Phone, Worker_Type, Is_Active')
         .eq('Is_Active', true)
         .order('Worker_Name');
 
@@ -114,7 +112,6 @@ class BookingRepository {
 
     return driverNames.toList();
   }
-
 
   // Retrieve the dates on which a selected driver has assignments.
   Future<Set<DateTime>> getDriverAssignedDates(int workerId) async {
@@ -179,7 +176,6 @@ class BookingRepository {
         .eq('Worker_ID', workerId)
         .inFilter('Booking_ID', bookingIds);
   }
-
 
   // Create a payment after creating booking
   // Payment_ID is auto-generated
@@ -304,7 +300,6 @@ class BookingRepository {
     required String serviceTime,
     int? excludeBookingId,
   }) async {
-
     final workerResponse = await _supabase
         .from('Worker')
         .select('Worker_Type, Is_Active')
@@ -446,7 +441,6 @@ class BookingRepository {
     required DateTime serviceDate,
     required String serviceTime,
   }) async {
-
     // Retrieve worker type and active status
     final workerResponse = await _supabase
         .from('Worker')
@@ -454,8 +448,7 @@ class BookingRepository {
         .eq('Worker_ID', workerId)
         .maybeSingle();
 
-    if (workerResponse == null ||
-        workerResponse['Is_Active'] != true) {
+    if (workerResponse == null || workerResponse['Is_Active'] != true) {
       throw Exception('Worker does not exist or is inactive.');
     }
 
@@ -474,9 +467,7 @@ class BookingRepository {
       );
 
       if (!available) {
-        throw Exception(
-          'Maid already has an overlapping booking.',
-        );
+        throw Exception('Maid already has an overlapping booking.');
       }
     }
     // Drivers are assigned at day level, so overlapping
@@ -486,14 +477,17 @@ class BookingRepository {
     }
 
     // Insert assignment without removing other workers.
-    await _supabase.from('Assignment').upsert({
-      'Booking_ID': bookingId,
-      'Worker_ID': workerId,
-      'Assignment_Hours': calculateAssignmentHours(serviceTime),
-    },
-      onConflict: 'Booking_ID,Worker_ID',
-      ignoreDuplicates: true,
-    );
+    await _supabase
+        .from('Assignment')
+        .upsert(
+          {
+            'Booking_ID': bookingId,
+            'Worker_ID': workerId,
+            'Assignment_Hours': calculateAssignmentHours(serviceTime),
+          },
+          onConflict: 'Booking_ID,Worker_ID',
+          ignoreDuplicates: true,
+        );
   }
 
   // Calculate assignment hours from the service time

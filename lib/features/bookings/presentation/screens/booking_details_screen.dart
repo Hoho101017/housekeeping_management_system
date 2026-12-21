@@ -330,7 +330,6 @@ class _BookingDetailsScreenState extends ConsumerState<BookingDetailsScreen> {
       final List<Map<String, dynamic>> availableWorkers = [];
 
       for (final worker in allWorkers) {
-
         // Only display active workers with type 'Maid'
         final workerType = worker['Worker_Type']
             ?.toString()
