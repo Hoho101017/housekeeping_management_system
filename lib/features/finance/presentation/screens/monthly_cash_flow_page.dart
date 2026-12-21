@@ -20,7 +20,6 @@ class MonthlyCashFlowPage extends ConsumerWidget {
   const MonthlyCashFlowPage({super.key});
 
   static const Color _indigo = AppColors.primaryIndigo;
-  static const Color _yellow = Color(0xFFFBC02D);
   static const Color _green = Color(0xFF2E7D32);
   static const Color _red = Color(0xFFC62828);
   static const Color _grey = Color(0xFF757B91);
@@ -45,12 +44,12 @@ class MonthlyCashFlowPage extends ConsumerWidget {
   // Handles PDF statement export separately from Excel export.
   // Exports the Excel workbook with or without receipt photos.
   Future<void> _exportExcel(
-      BuildContext context,
-      YearData d,
-      DateTime month,
-      bool annual,
-      bool includePhotos,
-      ) async {
+    BuildContext context,
+    YearData d,
+    DateTime month,
+    bool annual,
+    bool includePhotos,
+  ) async {
     // Create a filename based on the selected month or year.
     final tag = annual ? '${month.year}' : DateFormat('yyyy-MM').format(month);
 
@@ -68,7 +67,7 @@ class MonthlyCashFlowPage extends ConsumerWidget {
         fileName: annual ? 'Annual_Cash_Flow_$tag.xlsx' : 'Cash_Flow_$tag.xlsx',
         bytes: bytes,
         mimeType:
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       );
     } catch (e) {
       // Check that the page is still mounted before using its context.
@@ -111,14 +110,14 @@ class MonthlyCashFlowPage extends ConsumerWidget {
 
   // Exports the PDF statement according to the selected cash flow mode.
   Future<void> _export(
-      BuildContext context,
-      YearData d,
-      DateTime month,
-      bool pdfFile,
-      bool annual,
-      CashFlowMode mode,
-      DateTime day,
-      ) async {
+    BuildContext context,
+    YearData d,
+    DateTime month,
+    bool pdfFile,
+    bool annual,
+    CashFlowMode mode,
+    DateTime day,
+  ) async {
     // This method handles PDF export only.
     if (!pdfFile) return;
 
@@ -153,19 +152,17 @@ class MonthlyCashFlowPage extends ConsumerWidget {
       if (!context.mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('The PDF file could not be created.'),
-        ),
+        const SnackBar(content: Text('The PDF file could not be created.')),
       );
     }
   }
 
   Future<void> _generateSalaryRows(
-      BuildContext context,
-      WidgetRef ref,
-      DateTime month,
-      CashFlowMode mode,
-      ) async {
+    BuildContext context,
+    WidgetRef ref,
+    DateTime month,
+    CashFlowMode mode,
+  ) async {
     final generation = ref.read(salaryGenerationInProgressProvider.notifier);
     final messenger = ScaffoldMessenger.of(context);
     var generatedMonths = 0;
@@ -214,7 +211,7 @@ class MonthlyCashFlowPage extends ConsumerWidget {
         SnackBar(
           content: Text(
             '$partialResult${_missingAdvanceWarning(missingAdvances)}'
-                'Could not generate salaries: $e',
+            'Could not generate salaries: $e',
           ),
         ),
       );
@@ -266,9 +263,9 @@ class MonthlyCashFlowPage extends ConsumerWidget {
               Expanded(
                 child: Text(
                   'Advance expenses are still unconfirmed for '
-                      '${missingAdvances.length} maid salary record(s): '
-                      '$names$extra. They are counted as RM0 until entered or '
-                      'confirmed in Worker Salary.',
+                  '${missingAdvances.length} maid salary record(s): '
+                  '$names$extra. They are counted as RM0 until entered or '
+                  'confirmed in Worker Salary.',
                 ),
               ),
             ],
@@ -296,7 +293,10 @@ class MonthlyCashFlowPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Monthly Cash Flow',style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),),
+        title: const Text(
+          'Monthly Cash Flow',
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        ),
 
         foregroundColor: Colors.white,
         actions: [
@@ -310,10 +310,10 @@ class MonthlyCashFlowPage extends ConsumerWidget {
                   : () => _generateSalaryRows(context, ref, month, mode),
               icon: generatingSalaries
                   ? const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
                   : const Icon(Icons.refresh),
             ),
           IconButton(
@@ -321,15 +321,7 @@ class MonthlyCashFlowPage extends ConsumerWidget {
             // Pass the current mode and selected day to the PDF exporter.
             onPressed: data == null
                 ? null
-                : () => _export(
-              context,
-              data,
-              month,
-              true,
-              annual,
-              mode,
-              day,
-            ),
+                : () => _export(context, data, month, true, annual, mode, day),
             icon: const Icon(Icons.picture_as_pdf_outlined),
           ),
           IconButton(
@@ -363,8 +355,8 @@ class MonthlyCashFlowPage extends ConsumerWidget {
               onNext: _isToday(day)
                   ? null
                   : () => ref
-                  .read(cashFlowDayProvider.notifier)
-                  .set(DateTime(day.year, day.month, day.day + 1)),
+                        .read(cashFlowDayProvider.notifier)
+                        .set(DateTime(day.year, day.month, day.day + 1)),
               onPick: () => _pickDay(context, ref),
               onToday: () =>
                   ref.read(cashFlowDayProvider.notifier).set(DateTime.now()),
@@ -376,17 +368,17 @@ class MonthlyCashFlowPage extends ConsumerWidget {
               onPrev: () => ref
                   .read(cashFlowMonthProvider.notifier)
                   .set(
-                annual
-                    ? DateTime(month.year - 1, month.month)
-                    : DateTime(month.year, month.month - 1),
-              ),
+                    annual
+                        ? DateTime(month.year - 1, month.month)
+                        : DateTime(month.year, month.month - 1),
+                  ),
               onNext: () => ref
                   .read(cashFlowMonthProvider.notifier)
                   .set(
-                annual
-                    ? DateTime(month.year + 1, month.month)
-                    : DateTime(month.year, month.month + 1),
-              ),
+                    annual
+                        ? DateTime(month.year + 1, month.month)
+                        : DateTime(month.year, month.month + 1),
+                  ),
               onTap: annual ? null : () => _pickMonth(context, ref),
             ),
           Expanded(
@@ -433,11 +425,11 @@ class MonthlyCashFlowPage extends ConsumerWidget {
 
   // Show the user whether to export Excel with or without receipt photos.
   Future<void> _showExcelExportOptions(
-      BuildContext context,
-      YearData data,
-      DateTime month,
-      bool annual,
-      ) async {
+    BuildContext context,
+    YearData data,
+    DateTime month,
+    bool annual,
+  ) async {
     final includePhotos = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -927,73 +919,73 @@ class _PieCard extends StatelessWidget {
       title: 'Where the money went',
       child: total <= 0
           ? const Padding(
-        padding: EdgeInsets.symmetric(vertical: 16),
-        child: Center(
-          child: Text(
-            'No expenses this month.',
-            style: TextStyle(color: MonthlyCashFlowPage._grey),
-          ),
-        ),
-      )
-          : Column(
-        children: [
-          SizedBox(
-            height: 190,
-            child: PieChart(
-              PieChartData(
-                sectionsSpace: 2,
-                centerSpaceRadius: 38,
-                sections: [
-                  for (var i = 0; i < lines.length; i++)
-                    PieChartSectionData(
-                      value: lines[i].value,
-                      color:
-                      MonthlyCashFlowPage._palette[i %
-                          MonthlyCashFlowPage._palette.length],
-                      radius: 50,
-                      title: lines[i].value / total >= 0.08
-                          ? '${(lines[i].value / total * 100).round()}%'
-                          : '',
-                      titleStyle: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                      ),
-                    ),
-                ],
+              padding: EdgeInsets.symmetric(vertical: 16),
+              child: Center(
+                child: Text(
+                  'No expenses this month.',
+                  style: TextStyle(color: MonthlyCashFlowPage._grey),
+                ),
               ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 14,
-            runSpacing: 6,
-            children: [
-              for (var i = 0; i < lines.length; i++)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
+            )
+          : Column(
+              children: [
+                SizedBox(
+                  height: 190,
+                  child: PieChart(
+                    PieChartData(
+                      sectionsSpace: 2,
+                      centerSpaceRadius: 38,
+                      sections: [
+                        for (var i = 0; i < lines.length; i++)
+                          PieChartSectionData(
+                            value: lines[i].value,
+                            color:
+                                MonthlyCashFlowPage._palette[i %
+                                    MonthlyCashFlowPage._palette.length],
+                            radius: 50,
+                            title: lines[i].value / total >= 0.08
+                                ? '${(lines[i].value / total * 100).round()}%'
+                                : '',
+                            titleStyle: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 14,
+                  runSpacing: 6,
                   children: [
-                    Container(
-                      width: 10,
-                      height: 10,
-                      decoration: BoxDecoration(
-                        color:
-                        MonthlyCashFlowPage._palette[i %
-                            MonthlyCashFlowPage._palette.length],
-                        shape: BoxShape.circle,
+                    for (var i = 0; i < lines.length; i++)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              color:
+                                  MonthlyCashFlowPage._palette[i %
+                                      MonthlyCashFlowPage._palette.length],
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            '${lines[i].key}  ${(lines[i].value / total * 100).toStringAsFixed(1)}%',
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        ],
                       ),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      '${lines[i].key}  ${(lines[i].value / total * 100).toStringAsFixed(1)}%',
-                      style: const TextStyle(fontSize: 12),
-                    ),
                   ],
                 ),
-            ],
-          ),
-        ],
-      ),
+              ],
+            ),
     );
   }
 }
@@ -1473,11 +1465,11 @@ class _DayCard extends StatelessWidget {
                 // Open Payment Details or Expense Details depending on the entry type.
                 onTap: l.isIncome
                     ? (l.paymentId == null
-                    ? null
-                    : () => _showPaymentDetails(context, l.paymentId!))
+                          ? null
+                          : () => _showPaymentDetails(context, l.paymentId!))
                     : (l.expense == null
-                    ? null
-                    : () => _showExpenseDetails(context, l.expense!)),
+                          ? null
+                          : () => _showExpenseDetails(context, l.expense!)),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 5),
                   child: Row(
@@ -1691,7 +1683,7 @@ class _ExpenseDetailsSheet extends StatelessWidget {
                   width: double.infinity,
                   fit: BoxFit.contain,
                   errorBuilder: (_, __, ___) =>
-                  const Text('Unable to load receipt image.'),
+                      const Text('Unable to load receipt image.'),
                 ),
               )
             else
@@ -2008,8 +2000,11 @@ class _CollapsibleState extends State<_Collapsible> {
                     padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
                     child: Row(
                       children: [
-                        Icon(widget.icon,
-                            size: 20, color: AppColors.primaryIndigo),
+                        Icon(
+                          widget.icon,
+                          size: 20,
+                          color: AppColors.primaryIndigo,
+                        ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
@@ -2043,9 +2038,9 @@ class _CollapsibleState extends State<_Collapsible> {
           alignment: Alignment.topCenter,
           child: _open
               ? Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: widget.child,
-          )
+                  padding: const EdgeInsets.only(top: 8),
+                  child: widget.child,
+                )
               : const SizedBox(width: double.infinity),
         ),
       ],

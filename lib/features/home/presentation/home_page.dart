@@ -6,7 +6,6 @@ import 'package:housekeeping_management_system/core/providers/navigation_provide
 import 'package:housekeeping_management_system/features/finance/providers/cash_flow_providers.dart';
 import 'package:housekeeping_management_system/core/named_routes/app_routes.dart';
 import 'package:housekeeping_management_system/core/widgets/notification_bell.dart';
-import 'package:housekeeping_management_system/features/bookings/presentation/screens/booking_schedule_screen.dart';
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
@@ -71,10 +70,7 @@ class HomePage extends ConsumerWidget {
               break;
 
             case 'Booking Schedule':
-              Navigator.pushNamed(
-                context,
-                AppRoutes.bookingScheduleWeekly,
-              );
+              Navigator.pushNamed(context, AppRoutes.bookingScheduleWeekly);
               break;
 
             case 'Worker Workload':
@@ -266,7 +262,6 @@ class HomePage extends ConsumerWidget {
 
   // ------------------ MAIN BUILD ------------------
 
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Re-read the profit figure whenever the Home tab is opened.
@@ -287,9 +282,7 @@ class HomePage extends ConsumerWidget {
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
         centerTitle: false,
-        actions: [
-          NotificationBell(key: const Key('notification_bell')),
-        ],
+        actions: [NotificationBell(key: const Key('notification_bell'))],
       ),
 
       // Dashboard content
@@ -318,12 +311,12 @@ class HomePage extends ConsumerWidget {
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: modules.length,
                       gridDelegate:
-                      const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        crossAxisSpacing: 12,
-                        mainAxisSpacing: 12,
-                        childAspectRatio: 1.3,
-                      ),
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            crossAxisSpacing: 12,
+                            mainAxisSpacing: 12,
+                            childAspectRatio: 1.3,
+                          ),
                       itemBuilder: (context, index) {
                         return _buildModuleCard(context, modules[index]);
                       },
@@ -337,9 +330,6 @@ class HomePage extends ConsumerWidget {
           ),
         ),
       ),
-
-
     );
   }
-
 }
