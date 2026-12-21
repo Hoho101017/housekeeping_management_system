@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:housekeeping_management_system/core/themes/app_theme.dart';
 
 import '../../data/booking.dart';
-import 'payment_status_badge.dart';
 
 class BookingCard extends StatelessWidget {
   final Booking booking;
@@ -116,9 +115,6 @@ class BookingCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        // Obvious payment marker: green PAID / red UNPAID
-                        PaymentStatusBadge(status: booking.paymentStatus),
                       ],
                     ),
 
