@@ -7,7 +7,7 @@ import '../../providers/customer_provider.dart';
 
 // Used for auto scheduling purpose
 import '../../../bookings/providers/booking_provider.dart';
-import '../../../../services/schedule_service.dart';
+import 'package:housekeeping_management_system/features/bookings/data/auto_scheduling.dart';
 
 // Theme Colour used
 const Color _primaryIndigo = AppColors.primaryIndigo;

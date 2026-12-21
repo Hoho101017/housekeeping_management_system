@@ -8,7 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/expense.dart';
-import '../../../../core/constants/ai_config.dart';
+import 'package:housekeeping_management_system/core/constants/ai_config.dart';
 import '../../../receipt_scanning/data/receipt_extraction.dart';
 import '../../data/expense_type.dart';
 import '../../providers/expense_providers.dart';
