@@ -61,10 +61,10 @@ class _WorkerSalaryPageState extends ConsumerState<WorkerSalaryPage> {
           worker,
           _month,
           _year,
-          dailyRate: worker.type == WorkerType.Driver
+          dailyRate: worker.type == WorkerType.driver
               ? double.parse(_dailyRateController.text.trim())
               : kDriverDailyRate,
-          advanceExpenses: worker.type == WorkerType.Maid
+          advanceExpenses: worker.type == WorkerType.maid
               ? double.tryParse(_advanceExpensesController.text.trim()) ?? 0
               : 0,
         );
@@ -93,7 +93,7 @@ class _WorkerSalaryPageState extends ConsumerState<WorkerSalaryPage> {
       }
 
       setState(() {
-        if (worker.type == WorkerType.Driver) {
+        if (worker.type == WorkerType.driver) {
           _dailyRateController.text = (inputs?.dailyRate ?? kDriverDailyRate)
               .toStringAsFixed(2);
         } else {
@@ -142,7 +142,7 @@ class _WorkerSalaryPageState extends ConsumerState<WorkerSalaryPage> {
                       DropdownMenuItem(
                         value: w.id,
                         child: Text(
-                          w.type == WorkerType.Driver
+                          w.type == WorkerType.driver
                               ? '${w.name} (Driver)'
                               : w.name,
                         ),
@@ -162,7 +162,7 @@ class _WorkerSalaryPageState extends ConsumerState<WorkerSalaryPage> {
                 if (state.workers.any(
                   (worker) =>
                       worker.id == _workerId &&
-                      worker.type == WorkerType.Driver,
+                      worker.type == WorkerType.driver,
                 )) ...[
                   const SizedBox(height: 12),
                   TextFormField(
@@ -186,7 +186,7 @@ class _WorkerSalaryPageState extends ConsumerState<WorkerSalaryPage> {
                 ],
                 if (state.workers.any(
                   (worker) =>
-                      worker.id == _workerId && worker.type == WorkerType.Maid,
+                      worker.id == _workerId && worker.type == WorkerType.maid,
                 )) ...[
                   const SizedBox(height: 12),
                   TextFormField(
@@ -288,7 +288,7 @@ class _WorkerSalaryPageState extends ConsumerState<WorkerSalaryPage> {
             ),
           ],
           rows: [
-            if (r.type == WorkerType.Driver) ...[
+            if (r.type == WorkerType.driver) ...[
               DataRow(
                 cells: [
                   const DataCell(Text('Assigned days')),

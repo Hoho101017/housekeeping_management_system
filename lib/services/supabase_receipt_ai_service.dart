@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:housekeeping_management_system/core/constants/ai_config.dart';
@@ -17,15 +19,15 @@ class SupabaseReceiptAiService implements ReceiptAiService {
   @override
   Future<ReceiptExtraction> extract(String ocrText) async {
     try {
-      print('AI STEP 1: Calling scan-receipt');
+      debugPrint('AI STEP 1: Calling scan-receipt');
 
       // Send OCR text to Supabase Edge Function.
       final res = await _client.functions
           .invoke(AiConfig.edgeFunctionName, body: {'text': ocrText})
           .timeout(const Duration(seconds: 20));
 
-      print('AI STEP 2: Function response received');
-      print('AI RESPONSE: ${res.data}');
+      debugPrint('AI STEP 2: Function response received');
+      debugPrint('AI RESPONSE: ${res.data}');
 
       final data = res.data;
 
@@ -50,25 +52,25 @@ class SupabaseReceiptAiService implements ReceiptAiService {
         source: 'ai',
       );
 
-      print('AI STEP 3: Receipt extraction successful');
+      debugPrint('AI STEP 3: Receipt extraction successful');
 
       return result;
     } on ReceiptAiUnavailableException {
       rethrow;
     } on FunctionException catch (e, stackTrace) {
       // Show the actual Supabase Edge Function error.
-      print('AI FUNCTION ERROR: $e');
-      print('AI FUNCTION STACK: $stackTrace');
+      debugPrint('AI FUNCTION ERROR: $e');
+      debugPrint('AI FUNCTION STACK: $stackTrace');
 
       throw ReceiptAiUnavailableException('Supabase Function Error: $e');
     } on SocketException catch (e) {
-      print('AI NETWORK ERROR: $e');
+      debugPrint('AI NETWORK ERROR: $e');
 
       throw const ReceiptAiUnavailableException('No internet connection.');
     } catch (e, stackTrace) {
       // Reveal unexpected errors instead of hiding them.
-      print('AI UNKNOWN ERROR: $e');
-      print('AI UNKNOWN STACK: $stackTrace');
+      debugPrint('AI UNKNOWN ERROR: $e');
+      debugPrint('AI UNKNOWN STACK: $stackTrace');
 
       throw ReceiptAiUnavailableException('AI processing failed: $e');
     }

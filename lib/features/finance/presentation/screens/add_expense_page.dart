@@ -277,6 +277,10 @@ class _AddExpensePageState extends ConsumerState<AddExpensePage> {
       return savedConsent;
     }
 
+    if (!mounted) {
+      return false;
+    }
+
     bool dontAskAgain = false;
 
     // Show the consent dialog for the first-time user.

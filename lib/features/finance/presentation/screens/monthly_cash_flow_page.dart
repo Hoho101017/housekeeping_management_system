@@ -288,7 +288,7 @@ class MonthlyCashFlowPage extends ConsumerWidget {
     final YearData? data = async.when(
       data: (d) => d,
       loading: () => null,
-      error: (_, __) => null,
+      error: (_, _) => null,
     );
 
     return Scaffold(
@@ -450,6 +450,7 @@ class MonthlyCashFlowPage extends ConsumerWidget {
 
     // Stop if the user closes the dialog.
     if (includePhotos == null) return;
+    if (!context.mounted) return;
 
     // Continue with the selected export option.
     await _exportExcel(context, data, month, annual, includePhotos);
@@ -1682,7 +1683,7 @@ class _ExpenseDetailsSheet extends StatelessWidget {
                   receiptImage,
                   width: double.infinity,
                   fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) =>
+                  errorBuilder: (_, _, _) =>
                       const Text('Unable to load receipt image.'),
                 ),
               )

@@ -55,7 +55,7 @@ SalaryResult calculateSalary(
   double dailyRate = kDriverDailyRate,
   double advanceExpenses = 0,
 }) {
-  if (type == WorkerType.Driver) {
+  if (type == WorkerType.driver) {
     final roundedDailyRate = (dailyRate * 100).round() / 100;
     // Count distinct dates, so several bookings on one day = one paid day
     final days = jobs
@@ -137,7 +137,7 @@ class WorkerSalaryNotifier extends Notifier<WorkerSalaryState> {
   }) async {
     state = WorkerSalaryState(workers: state.workers, loading: true);
     try {
-      final isDriver = worker.type == WorkerType.Driver;
+      final isDriver = worker.type == WorkerType.driver;
       final appliedDailyRate = isDriver
           ? (dailyRate * 100).round() / 100
           : null;
@@ -161,7 +161,7 @@ class WorkerSalaryNotifier extends Notifier<WorkerSalaryState> {
         ref.read(monthlySalaryRevisionProvider.notifier).bump();
         state = WorkerSalaryState(
           workers: state.workers,
-          message: worker.type == WorkerType.Driver
+          message: worker.type == WorkerType.driver
               ? 'Pay rate saved. No assigned days were recorded for this driver in that month.'
               : 'Pay inputs saved. No completed jobs were recorded for this worker in that month.',
         );
