@@ -1,6 +1,6 @@
 
-import 'expense_columns.dart';
-import 'expense_type.dart';
+import 'package:housekeeping_management_system/features/finance/data/expense_columns.dart';
+import 'package:housekeeping_management_system/features/finance/data/expense_type.dart';
 
 // Represents one expense record from Supabase.
 class Expense {

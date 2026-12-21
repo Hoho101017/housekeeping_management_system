@@ -2,14 +2,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/providers/navigation_provider.dart';
-import '../../../core/widgets/bottom_navigation_bar.dart';
-import '../../../core/named_routes/app_routes.dart';
+import 'package:housekeeping_management_system/core/providers/navigation_provider.dart';
+import 'package:housekeeping_management_system/core/widgets/bottom_navigation_bar.dart';
+import 'package:housekeeping_management_system/core/named_routes/app_routes.dart';
 
-import 'home_page.dart';
-import '../../bookings/presentation/screens/booking_schedule_screen.dart';
-import '../../workload/presentation/screens/workload_page.dart';
-import '../../finance/presentation/screens/expenses_page.dart';
+import 'package:housekeeping_management_system/features/home/presentation/home_page.dart';
+import 'package:housekeeping_management_system/features/bookings/presentation/screens/booking_schedule_screen.dart';
+import 'package:housekeeping_management_system/features/workload/presentation/screens/workload_page.dart';
+import 'package:housekeeping_management_system/features/finance/presentation/screens/expenses_page.dart';
 
 // This key allows the BottomNavBar to control the nested Navigator.
 final GlobalKey<NavigatorState> moduleNavigatorKey =

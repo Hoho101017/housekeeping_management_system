@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../providers/worker_salary_provider.dart';
-import '../../data/worker_salary_repository.dart';
+import 'package:housekeeping_management_system/features/workers/providers/worker_salary_provider.dart';
+import 'package:housekeeping_management_system/features/workers/data/worker_salary_repository.dart';
 
 const _months = [
   'January',

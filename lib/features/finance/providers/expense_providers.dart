@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../data/expense_repository.dart';
-import '../data/expense.dart';
+import 'package:housekeeping_management_system/features/finance/data/expense_repository.dart';
+import 'package:housekeeping_management_system/features/finance/data/expense.dart';
 
 final expenseRepositoryProvider = Provider<ExpenseRepository>(
   (ref) => ExpenseRepository(Supabase.instance.client),

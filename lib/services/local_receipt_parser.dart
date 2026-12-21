@@ -1,5 +1,5 @@
-import '../../finance/data/expense_type.dart';
-import 'receipt_extraction.dart';
+import 'package:housekeeping_management_system/features/finance/data/expense_type.dart';
+import 'package:housekeeping_management_system/services/receipt_extraction.dart';
 
 /// Rule-based fallback so the screen works BEFORE Supabase/Groq is connected.
 /// (The SRS prefers AI because receipts vary a lot – this is only a stand-in.)

@@ -2,10 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:housekeeping_management_system/core/themes/app_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../customers/presentation/screens/customer_add.dart';
-import '../../../customers/providers/customer_provider.dart';
-import '../../data/booking.dart';
-import '../../providers/booking_provider.dart';
+import 'package:housekeeping_management_system/features/customers/presentation/screens/customer_add.dart';
+import 'package:housekeeping_management_system/features/customers/providers/customer_provider.dart';
+import 'package:housekeeping_management_system/features/bookings/data/booking.dart';
+import 'package:housekeeping_management_system/features/bookings/providers/booking_provider.dart';
 
 //Helper function: calculate assignment hours
 double? calculateServiceHours(String serviceTime) {

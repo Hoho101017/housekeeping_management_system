@@ -7,10 +7,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:housekeeping_management_system/core/themes/app_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/worker.dart';
-import '../../providers/worker_provider.dart';
-import 'worker_detail.dart';
-import 'worker_add.dart';
+import 'package:housekeeping_management_system/features/workers/data/worker.dart';
+import 'package:housekeeping_management_system/features/workers/providers/worker_provider.dart';
+import 'package:housekeeping_management_system/features/workers/presentation/screens/worker_detail.dart';
+import 'package:housekeeping_management_system/features/workers/presentation/screens/worker_add.dart';
 
 // Theme colour used
 const Color _primaryIndigo = AppColors.primaryIndigo;

@@ -1,4 +1,4 @@
-import '../../workers/data/worker.dart';
+import 'package:housekeeping_management_system/features/workers/data/worker.dart';
 
 enum WorkloadPeriod {
   day('Day'),

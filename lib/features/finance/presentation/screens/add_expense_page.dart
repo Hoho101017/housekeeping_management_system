@@ -7,12 +7,12 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/expense.dart';
+import 'package:housekeeping_management_system/features/finance/data/expense.dart';
 import 'package:housekeeping_management_system/core/constants/ai_config.dart';
-import '../../../receipt_scanning/data/receipt_extraction.dart';
-import '../../data/expense_type.dart';
-import '../../providers/expense_providers.dart';
-import '../../../receipt_scanning/providers/receipt_scan_providers.dart';
+import 'package:housekeeping_management_system/services/receipt_extraction.dart';
+import 'package:housekeeping_management_system/features/finance/data/expense_type.dart';
+import 'package:housekeeping_management_system/features/finance/providers/expense_providers.dart';
+import 'package:housekeeping_management_system/features/receipt_scanning/providers/receipt_scan_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart'; //dont ask again prompt option - ai consent after input image
 /// UI-11 (manual) and UI-12 (AI receipt scan) share this one form.
 /// - manual: admin types everything, receipt is optional evidence.

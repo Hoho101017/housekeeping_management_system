@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../data/customer.dart';
-import '../data/customer_repository.dart';
+import 'package:housekeeping_management_system/features/customers/data/customer.dart';
+import 'package:housekeeping_management_system/features/customers/data/customer_repository.dart';
 
 final customerRepositoryProvider = Provider<CustomerRepository>(
   (ref) => CustomerRepository(Supabase.instance.client),

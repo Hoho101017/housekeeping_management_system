@@ -1,6 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'worker.dart';
+import 'package:housekeeping_management_system/features/workers/data/worker.dart';
 
 const _hideInactiveWorkers = false;
 const _columns = 'Worker_ID, Worker_Name, Worker_Phone, Worker_Type';

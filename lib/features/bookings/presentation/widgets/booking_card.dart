@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:housekeeping_management_system/core/themes/app_theme.dart';
 
-import '../../data/booking.dart';
+import 'package:housekeeping_management_system/features/bookings/data/booking.dart';
 
 class BookingCard extends StatelessWidget {
   final Booking booking;

@@ -2,10 +2,10 @@ import 'dart:io';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'expense.dart';
-import 'expense_columns.dart';
-import 'expense_type.dart';
-import '../../../services/image_compression_service.dart';
+import 'package:housekeeping_management_system/features/finance/data/expense.dart';
+import 'package:housekeeping_management_system/features/finance/data/expense_columns.dart';
+import 'package:housekeeping_management_system/features/finance/data/expense_type.dart';
+import 'package:housekeeping_management_system/services/image_compression_service.dart';
 
 /// Talks to Supabase: Business_Expenses table + private receipts bucket.
 class ExpenseRepository {

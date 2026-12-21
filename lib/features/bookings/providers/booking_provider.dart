@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../data/booking.dart';
-import '../data/booking_repository.dart';
+import 'package:housekeeping_management_system/features/bookings/data/booking.dart';
+import 'package:housekeeping_management_system/features/bookings/data/booking_repository.dart';
 
 final bookingRepositoryProvider = Provider<BookingRepository>((ref) {
   return BookingRepository();

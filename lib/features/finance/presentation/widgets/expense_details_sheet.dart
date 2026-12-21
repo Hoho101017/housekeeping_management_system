@@ -4,10 +4,10 @@ import 'package:housekeeping_management_system/core/themes/app_theme.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/expense.dart';
-import '../../data/expense_type.dart';
-import '../../providers/expense_providers.dart';
-import '../screens/add_expense_page.dart';
+import 'package:housekeeping_management_system/features/finance/data/expense.dart';
+import 'package:housekeeping_management_system/features/finance/data/expense_type.dart';
+import 'package:housekeeping_management_system/features/finance/providers/expense_providers.dart';
+import 'package:housekeeping_management_system/features/finance/presentation/screens/add_expense_page.dart';
 
 // Bottom sheet displaying one expense's details and receipt image.
 void showExpenseDetails(BuildContext context, Expense expense) {

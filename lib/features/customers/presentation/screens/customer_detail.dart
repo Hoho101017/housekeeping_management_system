@@ -2,11 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:housekeeping_management_system/core/themes/app_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/customer.dart';
-import '../../providers/customer_provider.dart';
+import 'package:housekeeping_management_system/features/customers/data/customer.dart';
+import 'package:housekeeping_management_system/features/customers/providers/customer_provider.dart';
 
 // Used for auto scheduling purpose
-import '../../../bookings/providers/booking_provider.dart';
+import 'package:housekeeping_management_system/features/bookings/providers/booking_provider.dart';
 import 'package:housekeeping_management_system/features/bookings/data/auto_scheduling.dart';
 
 // Theme Colour used

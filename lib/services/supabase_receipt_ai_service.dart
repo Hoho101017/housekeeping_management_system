@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../core/constants/ai_config.dart';
-import '../../finance/data/expense_type.dart';
-import 'receipt_extraction.dart';
+import 'package:housekeeping_management_system/core/constants/ai_config.dart';
+import 'package:housekeeping_management_system/features/finance/data/expense_type.dart';
+import 'package:housekeeping_management_system/services/receipt_extraction.dart';
 
 /// Step 4-5 of FR-AI-01: OCR text -> Supabase Edge Function -> Groq -> JSON.
 /// The Groq key lives ONLY in the edge function (NFR-AI-01), never in the app.

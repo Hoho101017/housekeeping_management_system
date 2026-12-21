@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:housekeeping_management_system/core/themes/app_theme.dart';
 
-import 'core/named_routes/app_routes.dart';
+import 'package:housekeeping_management_system/core/named_routes/app_routes.dart';
 
 
 

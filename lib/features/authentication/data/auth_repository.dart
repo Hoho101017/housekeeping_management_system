@@ -1,6 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'auth.dart';
+import 'package:housekeeping_management_system/features/authentication/data/auth.dart';
 
 class AuthRepository {
   AuthRepository(this._client);
