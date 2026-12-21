@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
 
+//main entrance of the system
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
