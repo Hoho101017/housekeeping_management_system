@@ -1,4 +1,4 @@
-import '../../finance/data/expense_type.dart';
+import 'package:housekeeping_management_system/features/finance/data/expense_type.dart';
 
 /// What the AI (or the local parser) understood from a receipt.
 /// Any field can be null -> the admin fills it in manually (FR-AI-01, alt. 2).

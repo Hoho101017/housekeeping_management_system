@@ -3,10 +3,10 @@ import 'package:housekeeping_management_system/core/themes/app_theme.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/expense.dart';
-import '../../data/expense_type.dart';
-import '../../providers/expense_providers.dart';
-import '../widgets/expense_details_sheet.dart';
+import 'package:housekeeping_management_system/features/finance/data/expense.dart';
+import 'package:housekeeping_management_system/features/finance/data/expense_type.dart';
+import 'package:housekeeping_management_system/features/finance/providers/expense_providers.dart';
+import 'package:housekeeping_management_system/features/finance/presentation/widgets/expense_details_sheet.dart';
 
 
 /// Past expense records (opened from the list icon on the Expenses screen).

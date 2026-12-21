@@ -2,8 +2,8 @@ import 'package:housekeeping_management_system/features/workers/providers/worker
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../data/cash_flow_repository.dart';
-import '../data/cash_flow.dart';
+import 'package:housekeeping_management_system/features/finance/data/cash_flow_repository.dart';
+import 'package:housekeeping_management_system/features/finance/data/cash_flow.dart';
 
 final cashFlowRepositoryProvider = Provider<CashFlowRepository>(
   (ref) => CashFlowRepository(Supabase.instance.client),

@@ -1,16 +1,16 @@
 import 'package:housekeeping_management_system/features/authentication/presentation/screens/auth_gate.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../features/home/presentation/main_page.dart';
-import '../../features/customers/presentation/screens/customer_profile.dart';
-import '../../features/workers/presentation/screens/worker_profile.dart';
-import '../../features/bookings/presentation/screens/booking_schedule_screen.dart';
-import '../../features/workload/presentation/screens/workload_page.dart';
-import '../../features/payments/presentation/payment_tracking_page.dart';
-import '../../features/notifications/presentation/notifications_page.dart';
-import '../../features/finance/presentation/screens/expense_records_page.dart';
-import '../../features/finance/presentation/screens/monthly_cash_flow_page.dart';
-import '../../features/workers/presentation/screens/worker_salary_page.dart';
+import 'package:housekeeping_management_system/features/home/presentation/main_page.dart';
+import 'package:housekeeping_management_system/features/customers/presentation/screens/customer_profile.dart';
+import 'package:housekeeping_management_system/features/workers/presentation/screens/worker_profile.dart';
+import 'package:housekeeping_management_system/features/bookings/presentation/screens/booking_schedule_screen.dart';
+import 'package:housekeeping_management_system/features/workload/presentation/screens/workload_page.dart';
+import 'package:housekeeping_management_system/features/payments/presentation/payment_tracking_page.dart';
+import 'package:housekeeping_management_system/features/notifications/presentation/notifications_page.dart';
+import 'package:housekeeping_management_system/features/finance/presentation/screens/expense_records_page.dart';
+import 'package:housekeeping_management_system/features/finance/presentation/screens/monthly_cash_flow_page.dart';
+import 'package:housekeeping_management_system/features/workers/presentation/screens/worker_salary_page.dart';
 
 class AppRoutes {
   static const home = '/';

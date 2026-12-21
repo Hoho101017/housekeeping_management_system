@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../core/constants/ai_config.dart';
-import '../data/local_receipt_parser.dart';
-import '../data/receipt_extraction.dart';
-import '../data/receipt_ocr_service.dart';
-import '../data/supabase_receipt_ai_service.dart';
+import 'package:housekeeping_management_system/core/constants/ai_config.dart';
+import 'package:housekeeping_management_system/services/local_receipt_parser.dart';
+import 'package:housekeeping_management_system/services/receipt_extraction.dart';
+import 'package:housekeeping_management_system/services/receipt_ocr_service.dart';
+import 'package:housekeeping_management_system/services/supabase_receipt_ai_service.dart';
 
 final receiptOcrServiceProvider = Provider<ReceiptOcrService>(
   (ref) => ReceiptOcrService(),

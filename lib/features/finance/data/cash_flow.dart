@@ -1,4 +1,4 @@
-import 'expense_type.dart';
+import 'package:housekeeping_management_system/features/finance/data/expense_type.dart';
 
 // One income record from a payment.
 class IncomeRow {

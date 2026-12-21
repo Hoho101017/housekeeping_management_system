@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../workers/data/worker.dart';
-import '../data/workload.dart';
-import '../data/workload_repository.dart';
+import 'package:housekeeping_management_system/features/workers/data/worker.dart';
+import 'package:housekeeping_management_system/features/workload/data/workload.dart';
+import 'package:housekeeping_management_system/features/workload/data/workload_repository.dart';
 
 final workloadRepositoryProvider = Provider<WorkloadRepository>(
   (ref) => WorkloadRepository(Supabase.instance.client),

@@ -5,11 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:housekeeping_management_system/core/providers/navigation_provider.dart';
-import '../../data/expense_type.dart';
-import '../../providers/expense_providers.dart';
-import '../../../receipt_scanning/presentation/receipt_camera_view.dart';
-import 'add_expense_page.dart';
-import 'expense_records_page.dart';
+import 'package:housekeeping_management_system/features/finance/data/expense_type.dart';
+import 'package:housekeeping_management_system/features/finance/providers/expense_providers.dart';
+import 'package:housekeeping_management_system/features/receipt_scanning/presentation/receipt_camera_view.dart';
+import 'package:housekeeping_management_system/features/finance/presentation/screens/add_expense_page.dart';
+import 'package:housekeeping_management_system/features/finance/presentation/screens/expense_records_page.dart';
 
 /// UI-11 / UI-12: Business Expenses.
 ///   [Auto Scan]    -> live camera (gallery / shutter / flash)

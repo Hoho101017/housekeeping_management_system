@@ -1,6 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'booking.dart';
+import 'package:housekeeping_management_system/features/bookings/data/booking.dart';
 
 class BookingRepository {
   //Initialise a Supabase client

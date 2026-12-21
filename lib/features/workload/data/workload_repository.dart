@@ -1,7 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../workers/data/worker.dart';
-import 'workload.dart';
+import 'package:housekeeping_management_system/features/workers/data/worker.dart';
+import 'package:housekeeping_management_system/features/workload/data/workload.dart';
 
 class WorkloadRepository {
   WorkloadRepository(this._client);

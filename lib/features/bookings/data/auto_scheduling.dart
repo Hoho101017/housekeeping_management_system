@@ -1,5 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'booking_repository.dart';
+import 'package:housekeeping_management_system/features/bookings/data/booking_repository.dart';
 
 class AutoSchedulingService {
   final SupabaseClient _supabase = Supabase.instance.client;

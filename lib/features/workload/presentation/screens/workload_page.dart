@@ -5,8 +5,8 @@ import 'package:housekeeping_management_system/core/themes/app_theme.dart';
 import 'package:housekeeping_management_system/features/workers/data/worker.dart';
 import 'package:housekeeping_management_system/features/workers/presentation/screens/worker_detail.dart';
 
-import '../../providers/workload_provider.dart';
-import '../../data/workload.dart';
+import 'package:housekeeping_management_system/features/workload/providers/workload_provider.dart';
+import 'package:housekeeping_management_system/features/workload/data/workload.dart';
 
 // Theme colour used
 const Color _primaryIndigo = AppColors.primaryIndigo;

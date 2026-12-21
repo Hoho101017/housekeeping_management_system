@@ -7,12 +7,12 @@ import 'package:screenshot/screenshot.dart';
 //allow app to save images/videos to the device's photo gallery
 import 'package:gal/gal.dart';
 
-import '../../data/booking.dart';
-import '../../providers/booking_provider.dart';
-import '../widgets/booking_card.dart';
-import 'booking_details_screen.dart';
-import '../../../customers/presentation/screens/customer_detail.dart';
-import 'create_booking_screen.dart';
+import 'package:housekeeping_management_system/features/bookings/data/booking.dart';
+import 'package:housekeeping_management_system/features/bookings/providers/booking_provider.dart';
+import 'package:housekeeping_management_system/features/bookings/presentation/widgets/booking_card.dart';
+import 'package:housekeeping_management_system/features/bookings/presentation/screens/booking_details_screen.dart';
+import 'package:housekeeping_management_system/features/customers/presentation/screens/customer_detail.dart';
+import 'package:housekeeping_management_system/features/bookings/presentation/screens/create_booking_screen.dart';
 
 
 class BookingTimetableScreen extends ConsumerStatefulWidget {

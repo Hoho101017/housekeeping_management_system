@@ -2,10 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'auth_ui.dart';
-import '../../providers/auth_provider.dart';
-import 'login_page.dart';
-import 'signup_page.dart';
+import 'package:housekeeping_management_system/features/authentication/presentation/screens/auth_ui.dart';
+import 'package:housekeeping_management_system/features/authentication/providers/auth_provider.dart';
+import 'package:housekeeping_management_system/features/authentication/presentation/screens/login_page.dart';
+import 'package:housekeeping_management_system/features/authentication/presentation/screens/signup_page.dart';
 
 /* Decides what the admin sees when the app starts:
    logged in + admin        -> [signedInBuilder] (your HomePage)

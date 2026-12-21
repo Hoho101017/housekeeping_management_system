@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:housekeeping_management_system/core/themes/app_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/booking.dart';
-import '../../providers/booking_provider.dart';
-import 'create_booking_screen.dart';
+import 'package:housekeeping_management_system/features/bookings/data/booking.dart';
+import 'package:housekeeping_management_system/features/bookings/providers/booking_provider.dart';
+import 'package:housekeeping_management_system/features/bookings/presentation/screens/create_booking_screen.dart';
 
 class BookingDetailsScreen extends ConsumerStatefulWidget {
   final Booking booking;

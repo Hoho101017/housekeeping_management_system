@@ -5,8 +5,8 @@ import 'package:housekeeping_management_system/features/bookings/data/booking.da
 import 'package:housekeeping_management_system/features/bookings/presentation/screens/booking_details_screen.dart';
 import 'package:housekeeping_management_system/features/bookings/providers/booking_provider.dart';
 
-import '../data/payment_repository.dart';
-import '../providers/payment_provider.dart';
+import 'package:housekeeping_management_system/features/payments/data/payment_repository.dart';
+import 'package:housekeeping_management_system/features/payments/providers/payment_provider.dart';
 
 String _fmt(DateTime d) =>
     '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';

@@ -1,6 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'customer.dart';
+import 'package:housekeeping_management_system/features/customers/data/customer.dart';
 
 class CustomerRepository {
   CustomerRepository(this._client);

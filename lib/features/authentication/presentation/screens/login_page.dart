@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/auth.dart';
-import '../../providers/auth_provider.dart';
-import 'auth_ui.dart';
+import 'package:housekeeping_management_system/features/authentication/data/auth.dart';
+import 'package:housekeeping_management_system/features/authentication/providers/auth_provider.dart';
+import 'package:housekeeping_management_system/features/authentication/presentation/screens/auth_ui.dart';
 
 /* Admin Log In: email and password. When the login succeeds the auth
    session changes and AuthGate shows the dashboard, so there is no
