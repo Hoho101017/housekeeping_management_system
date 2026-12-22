@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
-import 'package:housekeeping_management_system/features/workers/providers/worker_salary_provider.dart';
+import 'package:housekeeping_management_system/features/finance/providers/worker_salary_provider.dart';
 
 import 'package:housekeeping_management_system/features/bookings/data/booking.dart';
 import 'package:housekeeping_management_system/services/report_exporter.dart';

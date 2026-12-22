@@ -10,7 +10,7 @@ import 'package:housekeeping_management_system/features/payments/presentation/pa
 import 'package:housekeeping_management_system/features/notifications/presentation/notifications_page.dart';
 import 'package:housekeeping_management_system/features/finance/presentation/screens/expense_records_page.dart';
 import 'package:housekeeping_management_system/features/finance/presentation/screens/monthly_cash_flow_page.dart';
-import 'package:housekeeping_management_system/features/workers/presentation/screens/worker_salary_page.dart';
+import 'package:housekeeping_management_system/features/finance/presentation/screens/worker_salary_page.dart';
 
 class AppRoutes {
   static const home = '/';

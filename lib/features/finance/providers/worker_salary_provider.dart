@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'package:housekeeping_management_system/features/workers/data/worker_salary_repository.dart';
+import 'package:housekeeping_management_system/features/finance/data/worker_salary_repository.dart';
 
 const double kHourlyRate = 8.75;
 const double kDriverDailyRate = 100.0;
