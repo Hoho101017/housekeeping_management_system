@@ -17,10 +17,7 @@ void main() {
 
       for (final date in dates) {
         expect(date.weekday, DateTime.monday);
-        expect(
-          date.isAfter(DateTime(2027, 2, 21)),
-          isFalse,
-        );
+        expect(date.isAfter(DateTime(2027, 2, 21)), isFalse);
       }
     });
 
@@ -34,14 +31,9 @@ void main() {
       expect(dates, isNotEmpty);
 
       for (int i = 1; i < dates.length; i++) {
-        expect(
-          dates[i].difference(dates[i - 1]).inDays,
-          14,
-        );
+        expect(dates[i].difference(dates[i - 1]).inDays, 14);
       }
     });
-
-
 
     test('generates monthly bookings on the preferred weekday', () {
       final dates = scheduler.generateBookingDates(
@@ -59,7 +51,7 @@ void main() {
 
     test('rejects an invalid preferred day', () {
       expect(
-            () => scheduler.generateBookingDates(
+        () => scheduler.generateBookingDates(
           startDate: DateTime(2026, 12, 21),
           preferredDay: 'InvalidDay',
           frequency: 'Weekly',
@@ -70,7 +62,7 @@ void main() {
 
     test('rejects an unsupported service frequency', () {
       expect(
-            () => scheduler.generateBookingDates(
+        () => scheduler.generateBookingDates(
           startDate: DateTime(2026, 12, 21),
           preferredDay: 'Monday',
           frequency: 'Daily',

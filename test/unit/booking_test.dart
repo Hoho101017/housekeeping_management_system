@@ -21,7 +21,6 @@ Map<String, dynamic> _assign(int id, String name, String type) => {
 };
 
 void main() {
-
   test('creates a booking object with complete information', () {
     final booking = Booking(
       bookingId: 10,

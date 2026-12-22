@@ -46,10 +46,7 @@ Booking createSampleBooking() {
 
 // Helper function to scroll to the notes field and enter text
 // Helper function to scroll to the notes field and enter text
-Future<void> enterBookingNotes(
-    WidgetTester tester,
-    String notes,
-    ) async {
+Future<void> enterBookingNotes(WidgetTester tester, String notes) async {
   final listView = find.byType(ListView);
   final notesField = find.byType(TextField);
 
@@ -62,10 +59,7 @@ Future<void> enterBookingNotes(
       break;
     }
 
-    await tester.drag(
-      listView,
-      const Offset(0, -400),
-    );
+    await tester.drag(listView, const Offset(0, -400));
 
     await tester.pumpAndSettle();
   }
@@ -79,89 +73,68 @@ Future<void> enterBookingNotes(
 
 void main() {
   group('FR-06: Add Booking Notes', () {
-    testWidgets(
-      'saves additional booking notes successfully',
-          (WidgetTester tester) async {
-        // Arrange
-        final fakeRepository = FakeBookingRepository();
-        final booking = createSampleBooking();
+    testWidgets('saves additional booking notes successfully', (
+      WidgetTester tester,
+    ) async {
+      // Arrange
+      final fakeRepository = FakeBookingRepository();
+      final booking = createSampleBooking();
 
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: [
-              bookingRepositoryProvider.overrideWithValue(fakeRepository),
-            ],
-            child: MaterialApp(
-              home: BookingDetailsScreen(booking: booking),
-            ),
-          ),
-        );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            bookingRepositoryProvider.overrideWithValue(fakeRepository),
+          ],
+          child: MaterialApp(home: BookingDetailsScreen(booking: booking)),
+        ),
+      );
 
-        await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-        // Act: Enter additional notes
-        await enterBookingNotes(
-          tester,
-          '  Please bring cleaning equipment.  ',
-        );
+      // Act: Enter additional notes
+      await enterBookingNotes(tester, '  Please bring cleaning equipment.  ');
 
-        await tester.tap(find.text('Save Notes'));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('Save Notes'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
 
-        // Assert: Verify correct booking ID and trimmed notes
-        expect(fakeRepository.savedBookingId, 7);
-        expect(
-          fakeRepository.savedNotes,
-          'Please bring cleaning equipment.',
-        );
+      // Assert: Verify correct booking ID and trimmed notes
+      expect(fakeRepository.savedBookingId, 7);
+      expect(fakeRepository.savedNotes, 'Please bring cleaning equipment.');
 
-        // Verify success message
-        expect(
-          find.text('Notes updated successfully!'),
-          findsOneWidget,
-        );
-      },
-    );
+      // Verify success message
+      expect(find.text('Notes updated successfully!'), findsOneWidget);
+    });
 
-    testWidgets(
-      'displays an error when saving notes fails',
-          (WidgetTester tester) async {
-        // Arrange
-        final fakeRepository = FakeBookingRepository();
-        fakeRepository.shouldThrowError = true;
+    testWidgets('displays an error when saving notes fails', (
+      WidgetTester tester,
+    ) async {
+      // Arrange
+      final fakeRepository = FakeBookingRepository();
+      fakeRepository.shouldThrowError = true;
 
-        final booking = createSampleBooking();
+      final booking = createSampleBooking();
 
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: [
-              bookingRepositoryProvider.overrideWithValue(fakeRepository),
-            ],
-            child: MaterialApp(
-              home: BookingDetailsScreen(booking: booking),
-            ),
-          ),
-        );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            bookingRepositoryProvider.overrideWithValue(fakeRepository),
+          ],
+          child: MaterialApp(home: BookingDetailsScreen(booking: booking)),
+        ),
+      );
 
-        await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-        // Act: Enter notes and simulate database failure
-        await enterBookingNotes(
-          tester,
-          'Updated booking instructions',
-        );
+      // Act: Enter notes and simulate database failure
+      await enterBookingNotes(tester, 'Updated booking instructions');
 
-        await tester.tap(find.text('Save Notes'));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('Save Notes'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
 
-        // Assert: Verify error message
-        expect(
-          find.textContaining('Unable to update notes:'),
-          findsOneWidget,
-        );
-      },
-    );
+      // Assert: Verify error message
+      expect(find.textContaining('Unable to update notes:'), findsOneWidget);
+    });
   });
 }
