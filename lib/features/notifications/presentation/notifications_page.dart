@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:housekeeping_management_system/core/themes/app_theme.dart';
 import 'package:housekeeping_management_system/features/notifications/data/notification_state.dart';
 import 'package:housekeeping_management_system/features/notifications/providers/notifications_provider.dart';
 import 'package:housekeeping_management_system/features/bookings/data/booking.dart';
@@ -37,8 +38,12 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
         ),
         actions: [
           TextButton(
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.secondaryYellow,
+              disabledForegroundColor: Colors.white70,
+            ),
             onPressed: state.unreadCount == 0 ? null : notifier.markAllRead,
-            child: const Text('Mark all read'),
+            child: const Text('Mark all as read'),
           ),
         ],
       ),
