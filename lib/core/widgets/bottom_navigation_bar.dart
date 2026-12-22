@@ -3,7 +3,7 @@ import 'package:housekeeping_management_system/core/themes/app_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:housekeeping_management_system/core/providers/navigation_provider.dart';
-import 'package:housekeeping_management_system/features/payments/providers/notifications_provider.dart';
+import 'package:housekeeping_management_system/features/notifications/providers/notifications_provider.dart';
 import 'package:housekeeping_management_system/features/bookings/presentation/screens/create_booking_screen.dart';
 
 class BottomNavBar extends ConsumerWidget {

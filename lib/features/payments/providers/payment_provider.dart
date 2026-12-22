@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:housekeeping_management_system/features/payments/data/payment_repository.dart';
-import 'package:housekeeping_management_system/features/payments/providers/notifications_provider.dart';
+import 'package:housekeeping_management_system/features/notifications/providers/notifications_provider.dart';
 
 final paymentRepositoryProvider = Provider<PaymentRepository>(
   (ref) => PaymentRepository(Supabase.instance.client),

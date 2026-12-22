@@ -7,7 +7,7 @@ import 'package:housekeeping_management_system/features/workers/presentation/scr
 import 'package:housekeeping_management_system/features/bookings/presentation/screens/booking_schedule_screen.dart';
 import 'package:housekeeping_management_system/features/workload/presentation/screens/workload_page.dart';
 import 'package:housekeeping_management_system/features/payments/presentation/payment_tracking_page.dart';
-import 'package:housekeeping_management_system/features/payments/presentation/notifications_page.dart';
+import 'package:housekeeping_management_system/features/notifications/presentation/notifications_page.dart';
 import 'package:housekeeping_management_system/features/finance/presentation/screens/expense_records_page.dart';
 import 'package:housekeeping_management_system/features/finance/presentation/screens/monthly_cash_flow_page.dart';
 import 'package:housekeeping_management_system/features/finance/presentation/screens/worker_salary_page.dart';
