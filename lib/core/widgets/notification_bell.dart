@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:housekeeping_management_system/core/themes/app_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:housekeeping_management_system/features/notifications/providers/notifications_provider.dart';
+import 'package:housekeeping_management_system/features/payments/providers/notifications_provider.dart';
 import 'package:housekeeping_management_system/core/named_routes/app_routes.dart';
 
 class NotificationBell extends ConsumerWidget {
