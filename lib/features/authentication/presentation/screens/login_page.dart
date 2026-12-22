@@ -11,7 +11,7 @@ import 'package:housekeeping_management_system/features/authentication/presentat
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key, required this.onShowSignUp});
 
-  /// Called when the admin taps "Sign Up". AuthGate switches the page.
+  // Called when the admin taps "Sign Up". AuthGate switches the page.
   final VoidCallback onShowSignUp;
 
   @override
