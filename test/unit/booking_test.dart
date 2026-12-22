@@ -21,6 +21,29 @@ Map<String, dynamic> _assign(int id, String name, String type) => {
 };
 
 void main() {
+
+  test('creates a booking object with complete information', () {
+    final booking = Booking(
+      bookingId: 10,
+      customerId: 5,
+      paymentId: 12,
+      paymentStatus: 'Unpaid',
+      serviceDate: DateTime(2026, 12, 25),
+      serviceTime: '08:00-12:00',
+      servicePrice: 100.0,
+      serviceAddress: 'Taman Desa',
+      additionalNotes: 'Bring cleaning equipment',
+      customerName: 'Winnie',
+      customerPhone: '0123456789',
+    );
+
+    expect(booking.bookingId, 10);
+    expect(booking.customerId, 5);
+    expect(booking.servicePrice, 100.0);
+    expect(booking.serviceTime, '08:00-12:00');
+    expect(booking.additionalNotes, 'Bring cleaning equipment');
+  });
+
   group('Booking.fromMap', () {
     test('reads the core fields and the joined customer and payment', () {
       final booking = Booking.fromMap(_row());

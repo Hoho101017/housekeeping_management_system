@@ -2,8 +2,14 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:housekeeping_management_system/features/bookings/data/booking_repository.dart';
 
 class AutoSchedulingService {
-  final SupabaseClient _supabase = Supabase.instance.client;
-  final BookingRepository _bookingRepository = BookingRepository();
+  // Access Supabase only when database operations are required.
+  SupabaseClient get _supabase => Supabase.instance.client;
+
+  // Create BookingRepository only when worker operations are required.
+  BookingRepository? _bookingRepositoryInstance;
+
+  BookingRepository get _bookingRepository =>
+      _bookingRepositoryInstance ??= BookingRepository();
 
   // Get the selected regular customer's details
   // customer ID obtained from previous page
