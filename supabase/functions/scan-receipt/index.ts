@@ -8,6 +8,14 @@
 //
 // JWT verification stays ON (default): only signed-in app users can call it.
 
+// Declare the Edge Runtime globals for editors that do not have the Deno extension enabled.
+declare const Deno: {
+  serve: (handler: (req: Request) => Response | Promise<Response>) => void;
+  env: {
+    get: (name: string) => string | undefined;
+  };
+};
+
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
