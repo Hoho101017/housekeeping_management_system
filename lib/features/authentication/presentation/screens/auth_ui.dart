@@ -16,7 +16,7 @@ const _cardShadow = Color(0x260D164F);
 const _errorColor = Color(0xFFB3261E);
 const _errorBackground = Color(0xFFFDECEA);
 const _infoBackground = Color(0x1AE7BD63);
-const _backgroundAsset = 'assets/images/midnight_navyblue.png';
+const _backgroundAsset = 'assets/images/midnight_navy_blue.png';
 
 //------Background image shared by every auth screen------------
 class _AuthBackground extends StatelessWidget {
