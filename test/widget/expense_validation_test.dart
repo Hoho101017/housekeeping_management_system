@@ -15,8 +15,8 @@ import 'package:housekeeping_management_system/features/finance/providers/expens
 // Fake repository prevents the test from accessing the real database.
 class FakeExpenseRepository extends ExpenseRepository {
   FakeExpenseRepository([List<Expense> initialExpenses = const []])
-      : _expenses = List<Expense>.from(initialExpenses),
-        super(
+    : _expenses = List<Expense>.from(initialExpenses),
+      super(
         SupabaseClient(
           'https://example.supabase.co',
           'test-anon-key',
@@ -58,57 +58,58 @@ class FakeExpenseRepository extends ExpenseRepository {
 }
 
 void main() {
-  testWidgets('Task 3: System rejects expense submission when amount is empty', (
-      WidgetTester tester,
-      ) async {
-    // Arrange: Create the fake repository.
-    final fakeRepository = FakeExpenseRepository();
+  testWidgets(
+    'Task 3: System rejects expense submission when amount is empty',
+    (WidgetTester tester) async {
+      // Arrange: Create the fake repository.
+      final fakeRepository = FakeExpenseRepository();
 
-    // Arrange: Build the Add Expense page.
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          expenseRepositoryProvider.overrideWithValue(fakeRepository),
-        ],
-        child: const MaterialApp(
-          home: AddExpensePage(method: EntryMethod.manual, embedded: true),
+      // Arrange: Build the Add Expense page.
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            expenseRepositoryProvider.overrideWithValue(fakeRepository),
+          ],
+          child: const MaterialApp(
+            home: AddExpensePage(method: EntryMethod.manual, embedded: true),
+          ),
         ),
-      ),
-    );
+      );
 
-    // Act: Select Petrol as the expense type.
-    await tester.tap(find.text('Petrol'));
-    await tester.pumpAndSettle();
+      // Act: Select Petrol as the expense type.
+      await tester.tap(find.text('Petrol'));
+      await tester.pumpAndSettle();
 
-    // Act: Leave the amount field empty.
-    final amountField = find.byType(TextFormField).first;
+      // Act: Leave the amount field empty.
+      final amountField = find.byType(TextFormField).first;
 
-    await tester.enterText(amountField, '');
-    await tester.pump();
+      await tester.enterText(amountField, '');
+      await tester.pump();
 
-    // Act: Scroll to the Save Expense button.
-    await tester.scrollUntilVisible(
-      find.text('SAVE EXPENSE'),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
+      // Act: Scroll to the Save Expense button.
+      await tester.scrollUntilVisible(
+        find.text('SAVE EXPENSE'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
 
-    await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-    // Act: Tap Save Expense.
-    await tester.tap(find.text('SAVE EXPENSE'));
-    await tester.pumpAndSettle();
+      // Act: Tap Save Expense.
+      await tester.tap(find.text('SAVE EXPENSE'));
+      await tester.pumpAndSettle();
 
-    // Assert: The required amount error should appear.
-    expect(find.text('Please enter the amount'), findsOneWidget);
+      // Assert: The required amount error should appear.
+      expect(find.text('Please enter the amount'), findsOneWidget);
 
-    // Assert: No expense should be saved.
-    expect(fakeRepository.addCallCount, 0);
-  });
+      // Assert: No expense should be saved.
+      expect(fakeRepository.addCallCount, 0);
+    },
+  );
 
   testWidgets('System rejects expense amount of zero', (
-      WidgetTester tester,
-      ) async {
+    WidgetTester tester,
+  ) async {
     // Arrange: Create the fake repository.
     final fakeRepository = FakeExpenseRepository();
 
@@ -157,7 +158,7 @@ void main() {
 
   testWidgets(
     'Task 4: Delete confirmation dialog responds properly to Cancel and Confirm',
-        (WidgetTester tester) async {
+    (WidgetTester tester) async {
       // Arrange: Prepare one expense record (no receipt image).
       final sampleExpense = Expense(
         id: 123,
@@ -188,7 +189,7 @@ void main() {
 
       // Act: Tap the Delete icon button.
       final deleteButton = find.byWidgetPredicate(
-            (widget) => widget is IconButton && widget.tooltip == 'Delete expense',
+        (widget) => widget is IconButton && widget.tooltip == 'Delete expense',
       );
       expect(deleteButton, findsOneWidget);
       await tester.tap(deleteButton);
@@ -200,7 +201,7 @@ void main() {
       expect(
         find.text(
           'Are you sure you want to delete this expense? '
-              'This action cannot be undone.',
+          'This action cannot be undone.',
         ),
         findsOneWidget,
       );
@@ -230,10 +231,7 @@ void main() {
       expect(find.text('Manual entry'), findsNothing);
       expect(find.text('Petrol'), findsNothing);
       expect(find.text('Expense deleted successfully.'), findsOneWidget);
-      expect(
-        find.text('No expenses recorded for this month'),
-        findsOneWidget,
-      );
+      expect(find.text('No expenses recorded for this month'), findsOneWidget);
       expect(fakeRepository.deleteCallCount, 1);
       expect(fakeRepository.deletedId, 123);
 

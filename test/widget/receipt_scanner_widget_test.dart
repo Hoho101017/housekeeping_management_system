@@ -22,15 +22,73 @@ import 'package:housekeeping_management_system/services/receipt_ocr_service.dart
 
 // Minimal valid 1x1 PNG so Image.file() has a real image to decode.
 const _testPngBytes = <int>[
-  0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
-  0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52,
-  0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
-  0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4,
-  0x89, 0x00, 0x00, 0x00, 0x0A, 0x49, 0x44, 0x41,
-  0x54, 0x78, 0x9C, 0x63, 0x00, 0x01, 0x00, 0x00,
-  0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00,
-  0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE,
-  0x42, 0x60, 0x82,
+  0x89,
+  0x50,
+  0x4E,
+  0x47,
+  0x0D,
+  0x0A,
+  0x1A,
+  0x0A,
+  0x00,
+  0x00,
+  0x00,
+  0x0D,
+  0x49,
+  0x48,
+  0x44,
+  0x52,
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x08,
+  0x06,
+  0x00,
+  0x00,
+  0x00,
+  0x1F,
+  0x15,
+  0xC4,
+  0x89,
+  0x00,
+  0x00,
+  0x00,
+  0x0A,
+  0x49,
+  0x44,
+  0x41,
+  0x54,
+  0x78,
+  0x9C,
+  0x63,
+  0x00,
+  0x01,
+  0x00,
+  0x00,
+  0x05,
+  0x00,
+  0x01,
+  0x0D,
+  0x0A,
+  0x2D,
+  0xB4,
+  0x00,
+  0x00,
+  0x00,
+  0x00,
+  0x49,
+  0x45,
+  0x4E,
+  0x44,
+  0xAE,
+  0x42,
+  0x60,
+  0x82,
 ];
 
 class FakeCameraPlatform extends CameraPlatform
@@ -41,13 +99,11 @@ class FakeCameraPlatform extends CameraPlatform
 
   // Keep broadcast controllers open so no listener gets a premature "done" event.
   final _initializedController =
-  StreamController<CameraInitializedEvent>.broadcast();
-  final _closingController =
-  StreamController<CameraClosingEvent>.broadcast();
-  final _errorController =
-  StreamController<CameraErrorEvent>.broadcast();
+      StreamController<CameraInitializedEvent>.broadcast();
+  final _closingController = StreamController<CameraClosingEvent>.broadcast();
+  final _errorController = StreamController<CameraErrorEvent>.broadcast();
   final _orientationController =
-  StreamController<DeviceOrientationChangedEvent>.broadcast();
+      StreamController<DeviceOrientationChangedEvent>.broadcast();
 
   static const int _cameraId = 1;
   int takePictureCallCount = 0;
@@ -66,18 +122,18 @@ class FakeCameraPlatform extends CameraPlatform
 
   @override
   Future<int> createCamera(
-      CameraDescription cameraDescription,
-      ResolutionPreset? resolutionPreset, {
-        bool enableAudio = false,
-      }) async {
+    CameraDescription cameraDescription,
+    ResolutionPreset? resolutionPreset, {
+    bool enableAudio = false,
+  }) async {
     return _cameraId;
   }
 
   @override
   Future<void> initializeCamera(
-      int cameraId, {
-        ImageFormatGroup imageFormatGroup = ImageFormatGroup.unknown,
-      }) async {
+    int cameraId, {
+    ImageFormatGroup imageFormatGroup = ImageFormatGroup.unknown,
+  }) async {
     Future.microtask(() {
       if (!_initializedController.isClosed) {
         _initializedController.add(
@@ -174,13 +230,13 @@ class _CapturePreviewHostState extends State<_CapturePreviewHost> {
 
 class _FakeExpenseRepository extends ExpenseRepository {
   _FakeExpenseRepository()
-      : super(
-    SupabaseClient(
-      'https://example.supabase.co',
-      'test-anon-key',
-      authOptions: const AuthClientOptions(autoRefreshToken: false),
-    ),
-  );
+    : super(
+        SupabaseClient(
+          'https://example.supabase.co',
+          'test-anon-key',
+          authOptions: const AuthClientOptions(autoRefreshToken: false),
+        ),
+      );
 
   int addCallCount = 0;
   ExpenseType? lastType;
@@ -283,7 +339,7 @@ void main() {
   // ---------------------------------------------------------------------------
   testWidgets(
     'TC-AI-01 (prev. TC-23): Tapping Capture triggers camera workflow and displays preview',
-        (WidgetTester tester) async {
+    (WidgetTester tester) async {
       final fakeCamera = FakeCameraPlatform(fakeReceiptFile.path);
       CameraPlatform.instance = fakeCamera;
 
@@ -330,7 +386,7 @@ void main() {
   // ---------------------------------------------------------------------------
   testWidgets(
     'TC-AI-06 (FR-AI-01, NFR-AI-03, NFR-AI-04): Shows unavailable Retry banner and gates submission behind consent dialog',
-        (WidgetTester tester) async {
+    (WidgetTester tester) async {
       // 1) UI displays unavailable banner with Retry and saves nothing.
       SharedPreferences.setMockInitialValues({'receipt_ai_consent': true});
       final failRepo = _FakeExpenseRepository();
@@ -352,7 +408,7 @@ void main() {
       expect(
         find.text(
           'The AI service is unavailable right now. '
-              'You can retry, or enter the expense manually.',
+          'You can retry, or enter the expense manually.',
         ),
         findsOneWidget,
       );
@@ -468,7 +524,7 @@ void main() {
   // ---------------------------------------------------------------------------
   testWidgets(
     'TC-AI-07 (FR-AI-01, NFR-AI-05): Auto-fills details, prevents auto-save, and saves edited values after confirmation',
-        (WidgetTester tester) async {
+    (WidgetTester tester) async {
       SharedPreferences.setMockInitialValues({'receipt_ai_consent': true});
       final repo = _FakeExpenseRepository();
       final ocr = _FakeOcrService(

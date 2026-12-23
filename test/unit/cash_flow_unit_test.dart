@@ -116,7 +116,7 @@ void main() {
   // ---------------------------------------------------------------------------
   test(
     'TC-FIN-01 (FR-14): Calculates profit, deficit, and merges split payments',
-        () {
+    () {
       final yearData = _buildSampleYearData();
 
       final dec = yearData.months[11];
@@ -143,60 +143,57 @@ void main() {
   // ---------------------------------------------------------------------------
   // TC-FIN-03 (FR-15): Excel workbook sheets & totals (monthly/annual/photos)
   // ---------------------------------------------------------------------------
-  test(
-    'TC-FIN-03 (FR-15): Builds valid .xlsx workbooks with expected sheets and totals',
-        () async {
-      final yearData = _buildSampleYearData();
+  test('TC-FIN-03 (FR-15): Builds valid .xlsx workbooks with expected sheets and totals', () async {
+    final yearData = _buildSampleYearData();
 
-      // 1) Monthly without photos -> 4 sheets
-      final monthlyBytes = await ReportExporter.buildExcel(
-        yearData,
-        12,
-        annual: false,
-        includePhotos: false,
-      );
-      expect(monthlyBytes.length, greaterThan(4));
-      expect(monthlyBytes.sublist(0, 2), [0x50, 0x4B]); // ZIP 'PK' header
+    // 1) Monthly without photos -> 4 sheets
+    final monthlyBytes = await ReportExporter.buildExcel(
+      yearData,
+      12,
+      annual: false,
+      includePhotos: false,
+    );
+    expect(monthlyBytes.length, greaterThan(4));
+    expect(monthlyBytes.sublist(0, 2), [0x50, 0x4B]); // ZIP 'PK' header
 
-      final monthlyWorkbook = _readZipEntryUtf8(monthlyBytes, 'xl/workbook.xml');
-      expect(monthlyWorkbook, contains('name="Summary"'));
-      expect(monthlyWorkbook, contains('name="Income"'));
-      expect(monthlyWorkbook, contains('name="Business Expenses"'));
-      expect(monthlyWorkbook, contains('name="Salaries"'));
-      expect(monthlyWorkbook, isNot(contains('name="Receipt Photos"')));
-      expect(monthlyWorkbook, isNot(contains('name="Monthly"')));
+    final monthlyWorkbook = _readZipEntryUtf8(monthlyBytes, 'xl/workbook.xml');
+    expect(monthlyWorkbook, contains('name="Summary"'));
+    expect(monthlyWorkbook, contains('name="Income"'));
+    expect(monthlyWorkbook, contains('name="Business Expenses"'));
+    expect(monthlyWorkbook, contains('name="Salaries"'));
+    expect(monthlyWorkbook, isNot(contains('name="Receipt Photos"')));
+    expect(monthlyWorkbook, isNot(contains('name="Monthly"')));
 
-      final summaryXml = _readZipEntryUtf8(
-        monthlyBytes,
-        'xl/worksheets/sheet1.xml',
-      );
-      expect(summaryXml, contains('1200.5'));
-      expect(summaryXml, contains('650.25'));
-      expect(summaryXml, contains('550.25'));
+    final summaryXml = _readZipEntryUtf8(
+      monthlyBytes,
+      'xl/worksheets/sheet1.xml',
+    );
+    expect(summaryXml, contains('1200.5'));
+    expect(summaryXml, contains('650.25'));
+    expect(summaryXml, contains('550.25'));
 
-      // 2) Monthly with photos (no image path -> no Supabase call) -> adds Receipt Photos
-      final photoBytes = await ReportExporter.buildExcel(
-        yearData,
-        12,
-        annual: false,
-        includePhotos: true,
-      );
-      final photoWorkbook = _readZipEntryUtf8(photoBytes, 'xl/workbook.xml');
-      expect(photoWorkbook, contains('name="Receipt Photos"'));
-      expect(photoWorkbook, isNot(contains('name="Monthly"')));
+    // 2) Monthly with photos (no image path -> no Supabase call) -> adds Receipt Photos
+    final photoBytes = await ReportExporter.buildExcel(
+      yearData,
+      12,
+      annual: false,
+      includePhotos: true,
+    );
+    final photoWorkbook = _readZipEntryUtf8(photoBytes, 'xl/workbook.xml');
+    expect(photoWorkbook, contains('name="Receipt Photos"'));
+    expect(photoWorkbook, isNot(contains('name="Monthly"')));
 
-      // 3) Annual without photos -> adds Monthly breakdown sheet
-      final annualBytes = await ReportExporter.buildExcel(
-        yearData,
-        12,
-        annual: true,
-        includePhotos: false,
-      );
-      final annualWorkbook = _readZipEntryUtf8(annualBytes, 'xl/workbook.xml');
-      expect(annualWorkbook, contains('name="Monthly"'));
-      expect(annualWorkbook, isNot(contains('name="Receipt Photos"')));
+    // 3) Annual without photos -> adds Monthly breakdown sheet
+    final annualBytes = await ReportExporter.buildExcel(
+      yearData,
+      12,
+      annual: true,
+      includePhotos: false,
+    );
+    final annualWorkbook = _readZipEntryUtf8(annualBytes, 'xl/workbook.xml');
+    expect(annualWorkbook, contains('name="Monthly"'));
+    expect(annualWorkbook, isNot(contains('name="Receipt Photos"')));
 
-      debugPrint('TC-FIN-03 (FR-15 Excel workbook generation): PASSED');
-    },
-  );
+    debugPrint('TC-FIN-03 (FR-15 Excel workbook generation): PASSED');
+  });
 }

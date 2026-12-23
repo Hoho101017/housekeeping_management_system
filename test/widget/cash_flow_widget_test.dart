@@ -50,7 +50,7 @@ void main() {
   // ---------------------------------------------------------------------------
   testWidgets(
     'TC-FIN-02 (FR-14): Displays profit statement for Dec and empty state for Jan',
-        (tester) async {
+    (tester) async {
       tester.view.physicalSize = const Size(800, 1400);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
@@ -61,7 +61,7 @@ void main() {
         overrides: [
           cashFlowYearDataProvider.overrideWith((ref) async => sampleData),
           cashFlowMissingAdvanceWarningsProvider.overrideWith(
-                (ref) async => const [],
+            (ref) async => const [],
           ),
         ],
       );
@@ -110,9 +110,11 @@ void main() {
   // ---------------------------------------------------------------------------
   testWidgets(
     'TC-FIN-04 (FR-15): Disables Excel while loading, handles cancel, and shows error SnackBar',
-        (tester) async {
+    (tester) async {
       final completer = Completer<YearData>();
-      final tempFile = File('${Directory.systemTemp.path}/Cash_Flow_2026-12.xlsx');
+      final tempFile = File(
+        '${Directory.systemTemp.path}/Cash_Flow_2026-12.xlsx',
+      );
       addTearDown(() async {
         if (await tempFile.exists()) await tempFile.delete();
       });
@@ -121,7 +123,7 @@ void main() {
         overrides: [
           cashFlowYearDataProvider.overrideWith((ref) => completer.future),
           cashFlowMissingAdvanceWarningsProvider.overrideWith(
-                (ref) async => const [],
+            (ref) async => const [],
           ),
         ],
       );
@@ -173,7 +175,7 @@ void main() {
       const errorText = 'The Excel file could not be created.';
       for (var i = 0; i < 30; i++) {
         await tester.runAsync(
-              () => Future<void>.delayed(const Duration(milliseconds: 100)),
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
         );
         await tester.pump();
         if (find.text(errorText).evaluate().isNotEmpty) break;
