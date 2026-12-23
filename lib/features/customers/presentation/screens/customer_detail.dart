@@ -703,6 +703,7 @@ class _CustomerProfileDetailsPageState
       referralSource: isRegular ? null : _blankToNull(_referral.text),
       serviceFrequency: isRegular ? _frequency : null,
       preferredDay: isRegular ? _day : null,
+      specialRequest: isRegular ? _blankToNull(_request.text) : null,
 
       // Save the time in the format HH:MM-HH:MM
       preferredTime: isRegular && _startTime != null && _endTime != null
