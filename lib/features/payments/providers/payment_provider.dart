@@ -61,7 +61,7 @@ class PaymentNotifier extends Notifier<PaymentState> {
     required String paymentMethod,
   }) async {
     await _repo.markPaid(
-      paymentId: record.paymentId,
+      bookingId: record.bookingId,
       paymentMethod: paymentMethod,
     );
     ref.read(notificationProvider.notifier).refresh();
@@ -69,7 +69,7 @@ class PaymentNotifier extends Notifier<PaymentState> {
   }
 
   Future<void> markUnpaid(PaymentRecord record) async {
-    await _repo.updatePayment(record.bookingId, isPaid: false);
+    await _repo.markUnpaid(bookingId: record.bookingId);
     await _load();
   }
 }
