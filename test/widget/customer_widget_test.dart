@@ -252,7 +252,11 @@ void main() {
       );
       await clearMessages(tester);
 
-      await tap(tester, find.text('Select service frequency'));
+      final frequencyField = find.text('Select service frequency');
+      await tester.ensureVisible(frequencyField);
+      await tester.pumpAndSettle();
+      await tester.tap(frequencyField);
+      await tester.pumpAndSettle();
       await tap(tester, find.text('Weekly').last);
       await tap(tester, find.text('Select preferred day'));
       await tap(tester, find.text('Monday').last);
