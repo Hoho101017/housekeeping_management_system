@@ -1,6 +1,5 @@
-// CATEGORY: UNIT TEST
-// Covers: customer.dart, customer_repository.dart, customer_provider.dart,
-// and the validators in customer_detail.dart
+/* TEST: customer.dart, customer_repository.dart, customer_provider.dart,
+   and the validators in customer_detail.dart*/
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
