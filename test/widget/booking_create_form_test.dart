@@ -31,14 +31,16 @@ void main() {
       ProviderScope(
         overrides: [
           bookingRepositoryProvider.overrideWithValue(_FakeBookingRepository()),
-          customerProvider.overrideWith((ref) async => [
-            {
-              'Customer_ID': 3,
-              'Customer_Name': 'Winnie',
-              'Customer_Phone': '0123456789',
-              'Customer_Address': 'Taman A',
-            },
-          ]),
+          customerProvider.overrideWith(
+            (ref) async => [
+              {
+                'Customer_ID': 3,
+                'Customer_Name': 'Winnie',
+                'Customer_Phone': '0123456789',
+                'Customer_Address': 'Taman A',
+              },
+            ],
+          ),
           workerProvider.overrideWith((ref) async => []),
         ],
         child: const MaterialApp(home: CreateBookingScreen()),
@@ -69,9 +71,7 @@ void main() {
     expect(find.text('Service Information'), findsOneWidget);
   });
 
-  testWidgets('shows the custom service time field', (
-    tester,
-  ) async {
+  testWidgets('shows the custom service time field', (tester) async {
     await showCreateForm(tester);
     expect(find.text('Booking Schedule'), findsOneWidget);
     expect(find.text('Assignment Hours: 4.0 hours'), findsOneWidget);

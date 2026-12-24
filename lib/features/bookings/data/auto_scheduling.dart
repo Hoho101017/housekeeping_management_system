@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:housekeeping_management_system/features/bookings/data/booking_repository.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class AutoSchedulingService {
   // Access Supabase only when database operations are required.
@@ -755,3 +756,7 @@ class AutoScheduleWorkerAvailabilityException implements Exception {
         '($requestedServiceTime) on: $dates.';
   }
 }
+
+final autoSchedulingServiceProvider = Provider<AutoSchedulingService>(
+  (ref) => AutoSchedulingService(),
+);

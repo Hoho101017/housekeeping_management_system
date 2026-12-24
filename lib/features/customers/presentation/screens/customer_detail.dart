@@ -335,7 +335,7 @@ class _CustomerProfileDetailsPageState
   bool _saving = false;
 
   // --------------------Used for Auto scheduling (start)-----------------------
-  final AutoSchedulingService _autoSchedulingService = AutoSchedulingService();
+  late AutoSchedulingService _autoSchedulingService;
   String? _autoScheduleId;
 
   bool _isScheduleStatusLoading = true;
@@ -344,6 +344,9 @@ class _CustomerProfileDetailsPageState
   @override
   void initState() {
     super.initState();
+
+    _autoSchedulingService = ref.read(autoSchedulingServiceProvider);
+
     _loadAutoScheduleStatus();
   }
 
