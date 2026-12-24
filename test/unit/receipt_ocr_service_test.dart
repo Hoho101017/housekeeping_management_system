@@ -19,12 +19,12 @@ void main() {
   void setOcrHandler({Object? Function()? onStart}) {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (MethodCall call) async {
-      calls.add(call);
-      if (call.method == 'vision#startTextRecognizer') {
-        return onStart?.call();
-      }
-      return null;
-    });
+          calls.add(call);
+          if (call.method == 'vision#startTextRecognizer') {
+            return onStart?.call();
+          }
+          return null;
+        });
   }
 
   setUp(() {
@@ -38,7 +38,7 @@ void main() {
 
   test(
     'returns trimmed text and closes recognizer on readable OCR output',
-        () async {
+    () async {
       setOcrHandler(
         onStart: () => <String, dynamic>{
           'text': '  PETRONAS TOTAL RM 120.50  ',
@@ -49,10 +49,10 @@ void main() {
       final text = await service.readText(dummyImage);
 
       expect(text, 'PETRONAS TOTAL RM 120.50');
-      expect(
-        calls.map((c) => c.method),
-        ['vision#startTextRecognizer', 'vision#closeTextRecognizer'],
-      );
+      expect(calls.map((c) => c.method), [
+        'vision#startTextRecognizer',
+        'vision#closeTextRecognizer',
+      ]);
       final args = calls.first.arguments as Map<dynamic, dynamic>;
       final imageData = args['imageData'] as Map<dynamic, dynamic>;
       expect(args['script'], TextRecognitionScript.latin.index);
@@ -62,7 +62,7 @@ void main() {
 
   test(
     'throws UnreadableReceiptException when trimmed text is under 8 chars',
-        () async {
+    () async {
       // Raw length is 8, trimmed length is 4 ('RM 5').
       setOcrHandler(
         onStart: () => <String, dynamic>{
@@ -75,16 +75,16 @@ void main() {
         service.readText(dummyImage),
         throwsA(isA<UnreadableReceiptException>()),
       );
-      expect(
-        calls.map((c) => c.method),
-        ['vision#startTextRecognizer', 'vision#closeTextRecognizer'],
-      );
+      expect(calls.map((c) => c.method), [
+        'vision#startTextRecognizer',
+        'vision#closeTextRecognizer',
+      ]);
     },
   );
 
   test(
     'wraps platform errors in UnreadableReceiptException and closes recognizer',
-        () async {
+    () async {
       setOcrHandler(
         onStart: () => throw PlatformException(
           code: 'OCR_ERROR',
@@ -96,10 +96,10 @@ void main() {
         service.readText(dummyImage),
         throwsA(isA<UnreadableReceiptException>()),
       );
-      expect(
-        calls.map((c) => c.method),
-        ['vision#startTextRecognizer', 'vision#closeTextRecognizer'],
-      );
+      expect(calls.map((c) => c.method), [
+        'vision#startTextRecognizer',
+        'vision#closeTextRecognizer',
+      ]);
     },
   );
 }
