@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -38,17 +37,11 @@ void main() {
 
   group('FR-06: Booking Notes Integration Tests', () {
     // IT-FR06-01: Add and retrieve booking notes.
-    testWidgets('IT-FR06-01: Add and retrieve booking notes', (
-        tester,
-        ) async {
+    testWidgets('IT-FR06-01: Add and retrieve booking notes', (tester) async {
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [
-            bookingRepositoryProvider.overrideWithValue(repository),
-          ],
-          child: MaterialApp(
-            home: BookingDetailsScreen(booking: booking),
-          ),
+          overrides: [bookingRepositoryProvider.overrideWithValue(repository)],
+          child: MaterialApp(home: BookingDetailsScreen(booking: booking)),
         ),
       );
 
@@ -63,8 +56,7 @@ void main() {
       expect(notesField, findsOneWidget);
 
       // Enter updated booking notes.
-      const updatedNotes =
-          'Please clean the kitchen and living room.';
+      const updatedNotes = 'Please clean the kitchen and living room.';
 
       await tester.enterText(notesField, updatedNotes);
       await tester.pumpAndSettle();
@@ -94,76 +86,65 @@ void main() {
 
       // Verify that the updated booking is stored in the repository.
       final updatedBooking = repository.bookings.firstWhere(
-            (item) => item.bookingId == booking.bookingId,
+        (item) => item.bookingId == booking.bookingId,
       );
 
       expect(updatedBooking.additionalNotes, updatedNotes);
 
       // Verify the success message.
-      expect(
-        find.text('Notes updated successfully!'),
-        findsOneWidget,
-      );
+      expect(find.text('Notes updated successfully!'), findsOneWidget);
     });
 
     // IT-FR06-02: Display an error when notes cannot be saved.
-    testWidgets(
-      'IT-FR06-02: Display an error when notes cannot be saved',
-          (tester) async {
-        // Configure the fake repository to simulate a failure.
-        repository.failNotes = true;
+    testWidgets('IT-FR06-02: Display an error when notes cannot be saved', (
+      tester,
+    ) async {
+      // Configure the fake repository to simulate a failure.
+      repository.failNotes = true;
 
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: [
-              bookingRepositoryProvider.overrideWithValue(repository),
-            ],
-            child: MaterialApp(
-              home: BookingDetailsScreen(booking: booking),
-            ),
-          ),
-        );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [bookingRepositoryProvider.overrideWithValue(repository)],
+          child: MaterialApp(home: BookingDetailsScreen(booking: booking)),
+        ),
+      );
 
-        await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-        // Verify that the booking details screen is displayed.
-        expect(find.text('Booking Details'), findsOneWidget);
+      // Verify that the booking details screen is displayed.
+      expect(find.text('Booking Details'), findsOneWidget);
 
-        // Locate the notes text field.
-        final notesField = find.byType(TextField);
-        expect(notesField, findsOneWidget);
+      // Locate the notes text field.
+      final notesField = find.byType(TextField);
+      expect(notesField, findsOneWidget);
 
-        // Enter new notes.
-        await tester.enterText(notesField, 'Updated notes');
-        await tester.pumpAndSettle();
+      // Enter new notes.
+      await tester.enterText(notesField, 'Updated notes');
+      await tester.pumpAndSettle();
 
-        // Locate and scroll to the Save Notes button.
-        final saveNotesButton = find.text('Save Notes');
+      // Locate and scroll to the Save Notes button.
+      final saveNotesButton = find.text('Save Notes');
 
-        await tester.scrollUntilVisible(
-          saveNotesButton,
-          300,
-          scrollable: find.byType(Scrollable).first,
-        );
+      await tester.scrollUntilVisible(
+        saveNotesButton,
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
 
-        await tester.ensureVisible(saveNotesButton);
-        await tester.pumpAndSettle();
+      await tester.ensureVisible(saveNotesButton);
+      await tester.pumpAndSettle();
 
-        expect(saveNotesButton, findsOneWidget);
+      expect(saveNotesButton, findsOneWidget);
 
-        // Tap Save Notes.
-        await tester.tap(saveNotesButton);
-        await tester.pumpAndSettle();
+      // Tap Save Notes.
+      await tester.tap(saveNotesButton);
+      await tester.pumpAndSettle();
 
-        // Verify that the error message is displayed.
-        expect(
-          find.textContaining('Unable to update notes:'),
-          findsOneWidget,
-        );
+      // Verify that the error message is displayed.
+      expect(find.textContaining('Unable to update notes:'), findsOneWidget);
 
-        // Verify that the fake repository recorded the expected result.
-        expect(repository.updateNotesCalls, 0);
-      },
-    );
+      // Verify that the fake repository recorded the expected result.
+      expect(repository.updateNotesCalls, 0);
+    });
   });
 }

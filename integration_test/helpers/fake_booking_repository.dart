@@ -96,9 +96,7 @@ class FakeBookingRepository extends Fake implements BookingRepository {
     return [
       {
         'Customer_ID': 1,
-        'Customer': {
-          'Customer_Name': 'Test Customer',
-        },
+        'Customer': {'Customer_Name': 'Test Customer'},
         'Service_Frequency': 'Weekly',
         'Preferred_Day': 'Monday',
         'Preferred_Time': '08:00-12:00',
@@ -127,11 +125,9 @@ class FakeBookingRepository extends Fake implements BookingRepository {
       throw FormatException('Invalid service time');
     }
 
-    final startMinutes =
-        int.parse(start[0]) * 60 + int.parse(start[1]);
+    final startMinutes = int.parse(start[0]) * 60 + int.parse(start[1]);
 
-    final endMinutes =
-        int.parse(end[0]) * 60 + int.parse(end[1]);
+    final endMinutes = int.parse(end[0]) * 60 + int.parse(end[1]);
 
     if (endMinutes <= startMinutes) {
       throw FormatException('End time must be after start time');
@@ -222,7 +218,7 @@ class FakeBookingRepository extends Fake implements BookingRepository {
     }
 
     final index = bookings.indexWhere(
-          (booking) => booking.bookingId == bookingId,
+      (booking) => booking.bookingId == bookingId,
     );
 
     if (index == -1) {
@@ -268,7 +264,7 @@ class FakeBookingRepository extends Fake implements BookingRepository {
     }
 
     final index = bookings.indexWhere(
-          (booking) => booking.bookingId == bookingId,
+      (booking) => booking.bookingId == bookingId,
     );
 
     if (index == -1) {
@@ -308,7 +304,7 @@ class FakeBookingRepository extends Fake implements BookingRepository {
     }
 
     final index = bookings.indexWhere(
-          (booking) => booking.bookingId == bookingId,
+      (booking) => booking.bookingId == bookingId,
     );
 
     if (index == -1) {
@@ -346,7 +342,7 @@ class FakeBookingRepository extends Fake implements BookingRepository {
     required double assignmentHours,
   }) async {
     final index = bookings.indexWhere(
-          (booking) => booking.bookingId == bookingId,
+      (booking) => booking.bookingId == bookingId,
     );
 
     if (index == -1) {
@@ -377,9 +373,7 @@ class FakeBookingRepository extends Fake implements BookingRepository {
   // ============================================================
 
   @override
-  Future<List<String>> getDriverNamesByDate(
-      DateTime serviceDate,
-      ) async {
+  Future<List<String>> getDriverNamesByDate(DateTime serviceDate) async {
     return [];
   }
 
@@ -388,9 +382,7 @@ class FakeBookingRepository extends Fake implements BookingRepository {
   // ============================================================
 
   @override
-  Future<Set<DateTime>> getDriverAssignedDates(
-      int workerId,
-      ) async {
+  Future<Set<DateTime>> getDriverAssignedDates(int workerId) async {
     return {};
   }
 }

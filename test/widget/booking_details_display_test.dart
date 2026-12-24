@@ -5,7 +5,9 @@ import 'package:housekeeping_management_system/features/bookings/data/booking.da
 import 'package:housekeeping_management_system/features/bookings/presentation/screens/booking_details_screen.dart';
 
 void main() {
-  testWidgets('shows booking, customer, payment and worker details', (tester) async {
+  testWidgets('shows booking, customer, payment and worker details', (
+    tester,
+  ) async {
     final booking = Booking(
       bookingId: 2,
       customerId: 3,
@@ -21,9 +23,11 @@ void main() {
       workerNames: const ['Aina'],
     );
 
-    await tester.pumpWidget(ProviderScope(
-      child: MaterialApp(home: BookingDetailsScreen(booking: booking)),
-    ));
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(home: BookingDetailsScreen(booking: booking)),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Booking Details'), findsOneWidget);
