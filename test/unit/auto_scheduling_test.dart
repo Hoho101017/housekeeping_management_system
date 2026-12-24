@@ -35,6 +35,39 @@ void main() {
       }
     });
 
+    test('generates bookings every two months on matching weekday ordinal', () {
+      final dates = scheduler.generateBookingDates(
+        startDate: DateTime(2026, 12, 21),
+        preferredDay: 'Monday',
+        frequency: 'Every 2 Months',
+      );
+
+      expect(dates, [DateTime(2026, 12, 21), DateTime(2027, 2, 15)]);
+      expect(dates.every((date) => date.weekday == DateTime.monday), isTrue);
+    });
+
+    test('uses the start date when it already matches the preferred day', () {
+      final dates = scheduler.generateBookingDates(
+        startDate: DateTime(2026, 12, 21, 18),
+        preferredDay: ' monday ',
+        frequency: 'Weekly',
+      );
+
+      expect(dates.first, DateTime(2026, 12, 21));
+    });
+
+    test('handles month end by clamping the two month horizon', () {
+      final dates = scheduler.generateBookingDates(
+        startDate: DateTime(2027, 1, 31),
+        preferredDay: 'Monday',
+        frequency: 'Weekly',
+      );
+
+      expect(dates, isNotEmpty);
+      expect(dates.every((date) => date.weekday == DateTime.monday), isTrue);
+      expect(dates.last.isAfter(DateTime(2027, 3, 31)), isFalse);
+    });
+
     test('generates monthly bookings on the preferred weekday', () {
       final dates = scheduler.generateBookingDates(
         startDate: DateTime(2026, 12, 21),

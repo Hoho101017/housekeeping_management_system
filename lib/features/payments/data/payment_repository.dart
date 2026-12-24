@@ -62,22 +62,18 @@ class PaymentRepository {
   }
 
   Future<void> markPaid({
-    required int paymentId,
+    required int bookingId,
     required String paymentMethod,
   }) async {
-    await _client
-        .from('Payment')
-        .update({
-          'Payment_Status': 'Paid',
-          'Payment_Method': paymentMethod,
-          'Payment_Date': DateTime.now().toIso8601String().substring(0, 10),
-        })
-        .eq('Payment_ID', paymentId);
+    await _client.rpc(
+      'mark_booking_paid',
+      params: {'p_booking_id': bookingId, 'p_method': paymentMethod},
+    );
   }
 
-  Future<void> updatePayment(int bookingId, {required bool isPaid}) async {
+  Future<void> markUnpaid({required int bookingId}) async {
     await _client.rpc(
-      isPaid ? 'mark_booking_paid' : 'mark_booking_unpaid',
+      'mark_booking_unpaid',
       params: {'p_booking_id': bookingId},
     );
   }
