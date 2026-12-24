@@ -252,14 +252,28 @@ void main() {
       );
       await clearMessages(tester);
 
-      final frequencyField = find.text('Select service frequency');
-      await tester.ensureVisible(frequencyField);
+      final frequencyDropdown = find.ancestor(
+        of: find.text('Select service frequency'),
+        matching: find.byType(DropdownButtonFormField<String>),
+      );
+      expect(frequencyDropdown, findsWidgets);
+      await tester.ensureVisible(frequencyDropdown);
       await tester.pumpAndSettle();
-      await tester.tap(frequencyField);
+      await tester.tap(frequencyDropdown);
       await tester.pumpAndSettle();
-      await tap(tester, find.text('Weekly').last);
-      await tap(tester, find.text('Select preferred day'));
-      await tap(tester, find.text('Monday').last);
+      await tester.tap(find.text('Weekly').last);
+      await tester.pumpAndSettle();
+      final preferredDropdown = find.ancestor(
+        of: find.text('Select preferred day'),
+        matching: find.byType(DropdownButtonFormField<String>),
+      );
+      expect(preferredDropdown, findsWidgets);
+      await tester.ensureVisible(preferredDropdown);
+      await tester.pumpAndSettle();
+      await tester.tap(preferredDropdown);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Monday').last);
+      await tester.pumpAndSettle();
       await pickBothTimes(tester);
       await enter(tester, 'Special Request', 'No bleach');
 
