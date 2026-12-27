@@ -70,7 +70,7 @@ class HomePage extends ConsumerWidget {
               break;
 
             case 'Booking Schedule':
-              Navigator.pushNamed(context, AppRoutes.bookingScheduleWeekly);
+              Navigator.pushNamed(context, AppRoutes.bookingSchedule);
               break;
 
             case 'Worker Workload':
