@@ -22,8 +22,7 @@ class AppRoutes {
   static const paymentTracking = '/payment-tracking';
   static const notifications = '/notifications';
   static const businessExpenses = '/expenses-records-page';
-  static const bookingScheduleWeekly =
-      '/booking-schedule-weekly'; // Booking Schedule - Weekly View
+
   static const monthlyCashFlow = '/monthly-cash-flow';
   static const workerSalary = '/worker-salary';
 
@@ -36,8 +35,6 @@ class AppRoutes {
     paymentTracking: (_) => const PaymentTrackingPage(),
     notifications: (_) => const NotificationsPage(),
     businessExpenses: (_) => const ExpenseRecordsPage(),
-    bookingScheduleWeekly: (_) =>
-        const BookingTimetableScreen(initialShowWeekly: true),
     monthlyCashFlow: (_) => const MonthlyCashFlowPage(),
     workerSalary: (_) => const WorkerSalaryPage(),
   };
