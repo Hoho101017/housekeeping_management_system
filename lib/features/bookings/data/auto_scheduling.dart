@@ -333,7 +333,6 @@ class AutoSchedulingService {
     return result;
   }
 
-
   // Check whether at least one active worker is available
   // for every generated booking date
   Future<List<DateTime>> _findWorkerAvailabilityConflicts({
