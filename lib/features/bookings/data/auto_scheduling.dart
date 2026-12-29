@@ -116,18 +116,6 @@ class AutoSchedulingService {
       throw Exception('No booking dates could be generated.');
     }
 
-    // Check all conflicts before creating any records
-    // Check whether the customer already has overlapping bookings
-    final conflicts = await _findConflicts(
-      customerId: customerId,
-      bookingDates: bookingDates,
-      preferredTime: preferredTime,
-    );
-
-    if (conflicts.isNotEmpty) {
-      throw AutoScheduleConflictException(conflicts);
-    }
-
     // Check whether at least one active worker is available
     // for every generated booking date
     final unavailableDates = await _findWorkerAvailabilityConflicts(
@@ -345,67 +333,6 @@ class AutoSchedulingService {
     return result;
   }
 
-  // Find booking conflict
-  Future<List<AutoScheduleConflict>> _findConflicts({
-    required int customerId,
-    required List<DateTime> bookingDates,
-    required String preferredTime,
-  }) async {
-    final conflicts = <AutoScheduleConflict>[];
-
-    final startDate = _formatDate(bookingDates.first);
-    final endDate = _formatDate(bookingDates.last);
-
-    // Retrieve existing booking within the date range
-    final response = await _supabase
-        .from('Booking')
-        .select('Booking_ID, Service_Date, Service_Time')
-        .eq('Customer_ID', customerId)
-        .gte('Service_Date', startDate) //greater or equal to
-        .lte('Service_Date', endDate); //less than or equal to
-
-    final existingBookings = response
-        .map((item) => Map<String, dynamic>.from(item))
-        .toList();
-
-    final newRange = _parseServiceTime(preferredTime);
-
-    for (final date in bookingDates) {
-      final dateString = _formatDate(date);
-
-      for (final booking in existingBookings) {
-        if (booking['Service_Date'].toString() != dateString) {
-          continue;
-        }
-
-        final existingTime = booking['Service_Time']?.toString() ?? '';
-
-        if (!_isValidServiceTime(existingTime)) {
-          continue;
-        }
-
-        final existingRange = _parseServiceTime(existingTime);
-
-        // Check against the booking time to prevent overlapping booking
-        final overlaps =
-            newRange.start < existingRange.end &&
-            newRange.end > existingRange.start;
-
-        if (overlaps) {
-          conflicts.add(
-            AutoScheduleConflict(
-              date: date,
-              existingBookingId: booking['Booking_ID'],
-              existingServiceTime: existingTime,
-              requestedServiceTime: preferredTime,
-            ),
-          );
-        }
-      }
-    }
-
-    return conflicts;
-  }
 
   // Check whether at least one active worker is available
   // for every generated booking date
@@ -705,31 +632,6 @@ class AutoScheduleResult {
     required this.bookingCount,
     required this.bookingDates,
   });
-}
-
-class AutoScheduleConflict {
-  final DateTime date;
-  final dynamic existingBookingId;
-  final String existingServiceTime;
-  final String requestedServiceTime;
-
-  AutoScheduleConflict({
-    required this.date,
-    required this.existingBookingId,
-    required this.existingServiceTime,
-    required this.requestedServiceTime,
-  });
-}
-
-class AutoScheduleConflictException implements Exception {
-  final List<AutoScheduleConflict> conflicts;
-
-  AutoScheduleConflictException(this.conflicts);
-
-  @override
-  String toString() {
-    return 'Auto scheduling has ${conflicts.length} booking conflict(s).';
-  }
 }
 
 class AutoScheduleWorkerAvailabilityException implements Exception {
